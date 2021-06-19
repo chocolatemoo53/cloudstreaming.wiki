@@ -4,7 +4,9 @@ This is a script, originally based on cloudgamestream, another great script, tha
 The primary piece of software is a project called Open-stream. An RDP like host-installed application that allows you to use your desktop while using the Moonlight application. This is similar to Parsec. However, Moonlight is on a surprising number of things, making this a competitor. 
 
 ## Disclaimer: 
-This script is **not** affiliated with Open-stream, or it's developers. Please **do not** contact them for support. If you're having problems with Open-stream, **do not** report it on GitHub. Instead, you'll want to report it to them directly on [Discord](https://moonlight-stream.org/discord). 
+This script is **not** affiliated with Open-stream, or it's developers. Please **do not** contact them directly for support on using this script. If you're having problems with Open-stream, **do not** report it on GitHub. Instead, you'll want to report it to them directly on [Discord](https://moonlight-stream.org/discord). You must mention it is the BETA application, and use the proper channel (#open-stream)
+
+![Open-stream Discord channel](https://i.ibb.co/Ptd3Tcm/image.png)
 
 ### Issue with the script?
 Report it on the [issues](https://github.com/rionthedeveloper/cloudopenstream/issues) tab, it's free and uses your GitHub account, in case you didn't know. When reporting an issue, **always** include a `log.txt` file, which is _ALWAYS_ generated during the use of the script. Please check and remove any sensitive information, if any. 
