@@ -1,5 +1,7 @@
 # Introduction
-This is a script, originally based on cloudgamestream, another great script, that automatically install free open source software on your Windows Server. This can be for gaming, workstation applications like Creative Cloud and Blender.
+This is a script, originally based on cloudgamestream, another great script, that automatically installs free open source software on your Windows Server. The software is can be used for gaming or even workstation applications like Blender.
+
+The primary piece of software is a project called Open-stream. An RDP like host-installed application that allows you to use your desktop while using the Moonlight application. This is similar to Parsec. However, Moonlight is on a surprising number of things, making this a competitor. 
 
 ## Disclaimer: 
 This script is **not** affiliated with Open-stream, or it's developers. Please **do not** contact them for support. If you're having problems with Open-stream, **do not** report it on GitHub. Instead, you'll want to report it to them directly on [Discord](https://moonlight-stream.org/discord). 
