@@ -1,5 +1,10 @@
 First, run this script as the built-in Administrator because Open-stream crashes upon any UAC prompt! The built-in Administrator _should_ have no UAC prompts, and so, no crashes. Along with that, the automatic log in only works (at least for now) with the Administrator user. Thinking about doing it on a non-Administrator (that's built-in)? The script will not start. 
 
+## Disclaimer: 
+This script is **not** affiliated with Open-stream, or its developers. Please **do not** contact them directly for support on using this script. If you're having problems with Open-stream, **do not** report it on GitHub. Instead, you'll want to report it to them directly on [Discord](https://moonlight-stream.org/discord). You must mention you're using the BETA application, and use the proper channel (#open-stream)
+
+![Open-stream Discord channel](https://i.ibb.co/Ptd3Tcm/image.png)
+
 # How to start the script
 With this modified version of Parsec's tool command, you can start this script directly in PowerShell:
 
@@ -14,7 +19,7 @@ Expand-Archive "$ArchivePath.zip" -DestinationPath $ArchivePath -Force
 Then go to downloads, open the cloudopenstream folder and right-click `starthere.ps1`, and run with PowerShell.
 
 # What to do if something crashed
-Check the log.txt file inside the folder, this may reveal needed information like the exit code and if any problems with the code occurred. If there is a problem with the code, and it's not because of a user error like a misconfigured installer, [report it as an issue](https://github.com/rionthedeveloper/cloudopenstream/issues) on GitHub. 
+Check the log.txt file inside the folder, this may reveal needed information like the exit code and if any problems with the code occurred. If there is a problem with the code, and it's not because of a user error like a misconfigured installer, [report it as an issue](https://github.com/rionthedeveloper/cloudopenstream/issues) on GitHub. Make sure to remove any sensitive information before uploading the log file.
 
 ## Overview of step one
 Step one is not very complicated, its whole thing is to install the software that the script is meant to do. Sometimes, you need to interact with the installers. Failure to install properly will cause a crash, so be careful while using the script.
