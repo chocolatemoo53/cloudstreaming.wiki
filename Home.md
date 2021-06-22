@@ -9,4 +9,11 @@ This script is **not** affiliated with Open-stream, or it's developers. Please *
 ![Open-stream Discord channel](https://i.ibb.co/Ptd3Tcm/image.png)
 
 ### Issue with the script?
-Report it on the [issues](https://github.com/rionthedeveloper/cloudopenstream/issues) tab, it's free and uses your GitHub account, in case you didn't know. When reporting an issue, **always** include a `log.txt` file, which is _ALWAYS_ generated during the use of the script. Please check and remove any sensitive information, if any. 
+Report it on the [issues](https://github.com/rionthedeveloper/cloudopenstream/issues) tab, it's free and uses your GitHub account, in case you didn't know. When reporting an issue, **always** include a `log.txt` file, which is **always** generated during the use of the script. Please check and remove any sensitive information, if any. 
+
+Ready to get started?
+Visit the proper usage page here:
+https://github.com/rionsears/cloudopenstream/wiki/Proper-usage
+
+Using AWS? Follow the proper guide here:
+https://github.com/rionsears/cloudopenstream/wiki/Using-cloudopenstream-on-Amazon-EC2
