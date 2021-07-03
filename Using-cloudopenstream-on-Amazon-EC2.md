@@ -89,7 +89,7 @@ You will also need to add your security group, or Open-stream cannot connect to 
 After all of that, [continue the guide](https://github.com/keithvassallomt/parsec-aws-automation#creating-the-start-script) (you can now begin to create a launch template) 
 
 Remember, **before** the "Advanced details" tab, add your network interface like this...
-![Advanced details](https://lh5.googleusercontent.com/LN4zgvCOP62TJq0Oe5clhoWSmHOmbGXbPmlJYI3xkLqzfRa0trkAUqZxyh3k2gVfKNGsGl3bkjSKDwgfH3NP=w1920-h937)
+![Advanced details](https://lh4.googleusercontent.com/VOy6mnoksZS8iIMqTK6bCg__zVHqHyl63Ya-GPpn6uHvFr6uzRlEJam4_PCeHUqv0e-6Kuxk8mH9XocbEswU=w1920-h919)
 
 Finally, you can now use Openstream and Moonlight.
 1. Download Moonlight at the official source [here](https://github.com/moonlight-stream/moonlight-qt/releases)
