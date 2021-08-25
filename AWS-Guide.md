@@ -1,0 +1,60 @@
+Also, available here: https://community.open-stream.net/d/25-how-to-use-openstream-on-ec2
+
+# Why use cloudopenstream?
+Like the Parsec Cloud Preparation Tool, it makes setting up a cloud server for desktop/workstation use possible. Windows Servers are missing basic features. Even though they can be installed, it can be time-consuming and frustrating if you are used to a Windows desktop environment like Windows 10. This aims to make Windows Server feel like a desktop experience.
+
+Inspired by an automation GitHub guide: 
+https://github.com/keithvassallomt/parsec-aws-automation
+
+# Step 1: Create a Windows Server
+Login to your AWS console. When you do, go to the EC2 dashboard. Make sure the region you want is selected. You can do so by checking the area at the top of the AWS console. Depending on your account, you may need to request a limit increase, if you do, you can say that you're requesting a limit increase to create a workstation or are just trying out AWS and wanted to see its performance. They approve most (if not all) requests for the G4dn instances. When requesting a limit increase, **make sure to select SPOT INSTANCES**
+
+Anyway, you're now in the EC2 console. From here, click the orange launch instance button at the top right of the screen. Then, select Windows Server
+
+Then you'll want to select the "G4DN.xlarge" instance
+![G4DN Image](https://raw.githubusercontent.com/keithvassallomt/parsec-aws-automation/master/images/g4dnxlarge.png)
+Image provided by [TechGuru](https://github.com/keithvassallomt)
+
+When configuring your instance, you can leave everything as default. However, we are going to change settings related to our storage. I highly recommend something like 256 or 512 GBs. When creating this volume, please make sure to uncheck delete on termination. 
+![Storage](https://raw.githubusercontent.com/keithvassallomt/parsec-aws-automation/master/images/storage.png)
+Image provided by TechGuru
+
+**For tags, you HAVE TO add these tags: "Name" for the name and "Gaming" or whatever you want your instance to be named.** Now, Moonlight & Open-stream do need quite a few ports. When you go to configure the security group (when launching your gaming instance), please add these ports. 
+
+TCP 35043, 47984, 47989, 47995, 47996, 48010
+UDP 47998, 47999, 48000, 48010
+
+![How to add ports](https://i.ibb.co/0KfgtVt/image.png)
+Make the ports accessible to the internet (0.0.0.0/0), you can do so by choosing "anywhere" as shown in the screenshot above. 
+
+If you use the script to install something other than Open-stream, you can skip adding ports unless they are needed by your application. Finally, you can launch the instance! When doing so, it will talk about creating a key pair. Keep this file safe, you will need it to get your password. 
+
+At the top right (while selecting you instance), click connect. Keep in mind, it could take up to 4 minutes for the instance to fully provision and allow you to copy your password. Anyway, when you click connect, select the "RDP client" tab, and copy the IP address of the instance.
+
+Every Windows computer comes with an RDP client. Just click the Windows flag/logo/start menu, type RDP and it's right there.
+![RDP client](https://i.ibb.co/RjHXSgt/image.png)
+
+If you're not using Windows, you can use the [Remote Desktop app](https://apps.apple.com/us/app/microsoft-remote-desktop/id1295203466?mt=12) from Microsoft (for Mac) or Remmina (for Linux)
+
+You can install Remmina by going to your terminal and typing...
+`sudo apt install remmina`
+
+Once you've put you add the IP address into your RDP client, and logged in using the password you received, you should see your EC2 desktop. Now that you're in Windows, let's get it configured!
+
+# Step 2: Using the cloudopenstream script
+
+This script replaces the manual process this step used to be. For proper instructions of the script, visit this wiki page:
+https://github.com/rionsears/cloudopenstream/wiki/Introduction
+
+# Step 3: Finalizing our setup
+
+_**Due to a potential incompatibility, this step has been omitted, we are working on a fix. For more information and development updates, please [visit the issue](https://github.com/rionsears/cloudopenstream/issues/1) on GitHub**_
+
+Finally, you can now use Open-stream and Moonlight.
+1. Download Moonlight at the official source [here](https://github.com/moonlight-stream/moonlight-qt/releases)
+2. Enter your Elastic IP address
+3. Connect to the instance using RDP
+4. Make sure Open-stream is on (it should automatically start)
+5. Enter the code Moonlight provides on the Open-stream application
+6. Restart the computer fully
+7. Inside Moonlight, choose Desktop if you're using mouse and keyboard. If you're using a controller, it's recommended to use Steam Big Picture. 
