@@ -1,6 +1,6 @@
 This introduction assumes you understand the project and read the README. 
 
-As mentioned previously, check that your current use is the built-in Administrator. The user _should_ have no UAC prompts. This is important because Open-stream will crash if there is a UAC prompt. The script will let you know if you're using the built-in Administrator. 
+As mentioned previously, check that you're currently using the built-in Administrator. The user _should_ have no UAC prompts. This is important because Open-stream will crash if there is a UAC prompt. The script will let you know if you're using the built-in Administrator. 
 
 # Disclaimer 
 This script is made by an individual and is provided as-is, with no guarantee of updates. The project is licensed under the MIT license, which can be found here: https://github.com/rionsears/cloudopenstream/blob/main/LICENSE 
@@ -45,4 +45,4 @@ Speaking of recommendations, like many projects on GitHub, you can contribute yo
 
 1. Fork the script
 2. Write your original code
-3. Send a pull request and have it be approved
+3. Send a pull request and get approved
