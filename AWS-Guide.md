@@ -1,60 +1,89 @@
-Also, available here: https://community.open-stream.net/d/25-how-to-use-openstream-on-ec2
-
-# Why use cloudopenstream?
-Like the Parsec Cloud Preparation Tool, it makes setting up a cloud server for desktop/workstation use possible. Windows Servers are missing basic features. Even though they can be installed, it can be time-consuming and frustrating if you are used to a Windows desktop environment like Windows 10. This aims to make Windows Server feel like a desktop experience.
-
 Inspired by an automation GitHub guide: 
 https://github.com/keithvassallomt/parsec-aws-automation
 
-# Step 1: Create a Windows Server
-Login to your AWS console. When you do, go to the EC2 dashboard. Make sure the region you want is selected. You can do so by checking the area at the top of the AWS console. Depending on your account, you may need to request a limit increase, if you do, you can say that you're requesting a limit increase to create a workstation or are just trying out AWS and wanted to see its performance. They approve most (if not all) requests for the G4dn instances. When requesting a limit increase, **make sure to select SPOT INSTANCES**
+The purpose of this guide is to:
+* Explain how to use this script on EC2
+* Allow you to install any game or app you want, regardless of the specifications needed to run it.
+* Do it as cheaply as possible.
+* Achieve advanced gaming features like DLSS and Ray Tracing.
 
-Anyway, you're now in the EC2 console. From here, click the orange launch instance button at the top right of the screen. Then, select Windows Server
+This guide explains how to create a cloud server on AWS. They currently have Tesla T4 (ray tracing capable) server GPUs and AMD V520 (for multiple people) server GPUs. The recommended instance officially supported by this script is the G4DN instance type (the Tesla T4) AWS and their team created a proprietary piece of software specifically for streaming EC2 instances called NiceDCV. NiceDCV is the recommended way to stream your AWS instance.
+
+You'll need an AWS account; it is free to register, and you do not need to select a paid support plan. 
+https://console.aws.amazon.com/
+
+# Step 1: Request a limit increase
+AWS like many cloud providers rely on you contacting them and asking for a limit increase. This is something only you can do. When requesting a limit increase, you may mention reasons like using it for a workstation. You can request a limit increase by contacting them directly on their support page. This page is linked in the navigation of the AWS console
+
+# Step 2: Creating a Windows Server instance
+Login to your AWS console. When you do, go to the EC2 dashboard. Make sure the region you want is selected. You can do so by checking the area at the top of the AWS console. From here, click the orange launch instance button at the top right of the screen. Then, select Windows Server in the list of options. Make sure it is the base image, not one with containers, or one for another CPU architecture (like ARM)
 
 Then you'll want to select the "G4DN.xlarge" instance
 ![G4DN Image](https://raw.githubusercontent.com/keithvassallomt/parsec-aws-automation/master/images/g4dnxlarge.png)
 Image provided by [TechGuru](https://github.com/keithvassallomt)
 
-When configuring your instance, you can leave everything as default. However, we are going to change settings related to our storage. I highly recommend something like 256 or 512 GBs. When creating this volume, please make sure to uncheck delete on termination. 
+The next thing that needs configuring is your storage amount. You can choose considerable amounts (like 1TB) but keep in mind that you still must pay for this storage. The recommended amount of storage is 256 GBs. For larger libraries, 512 GBs is still affordable. When creating this volume, please make sure to uncheck delete on termination. 
+
 ![Storage](https://raw.githubusercontent.com/keithvassallomt/parsec-aws-automation/master/images/storage.png)
-Image provided by TechGuru
+Image provided by [TechGuru](https://github.com/keithvassallomt)
 
-**For tags, you HAVE TO add these tags: "Name" for the name and "Gaming" or whatever you want your instance to be named.** Now, Moonlight & Open-stream do need quite a few ports. When you go to configure the security group (when launching your gaming instance), please add these ports. 
+Third is your instance tags. These tags are particularly important in the creation process. They help identify your instance among any other instance, even if you don't have any instances currently active. To properly set them up, you need to add a `Name` tag (that is the name of the tag). For the value of the tag, you can set anything you prefer like `GamingRig`
 
-TCP 35043, 47984, 47989, 47995, 47996, 48010
+Finally, you need to setup your security group. This depends on what application you plan to use. As mentioned before, NiceDCV is officially supported and created by AWS. Every instance on AWS has a license, therefore it is recommended to use NiceDCV. Especially since the software is of high quality. Parsec is option and is recommended for current users of Parsec. Finally, for the best experience across all types of instances, the best solution is Sunshine. Both Sunshine and its client (Moonlight) is open source. Not only that, but the video stream is also phenomenal with minimal video compression and a latency-less experience. This is recommended if you want to use a niche device like a Raspberry Pi. 
+
+The ports for Sunshine are:
+ 
+```
+TCP 35043, 47984, 47989, 47995, 47996, 48010 
 UDP 47998, 47999, 48000, 48010
+```
+
+The port for NiceDCV is:
+`TCP 8443`
+
 
 ![How to add ports](https://i.ibb.co/0KfgtVt/image.png)
+
 Make the ports accessible to the internet (0.0.0.0/0), you can do so by choosing "anywhere" as shown in the screenshot above. 
 
-If you use the script to install something other than Open-stream, you can skip adding ports unless they are needed by your application. Finally, you can launch the instance! When doing so, it will talk about creating a key pair. Keep this file safe, you will need it to get your password. 
+Now you're ready to launch your instance, scroll past and check the review summary at the end, then click launch instance. Keep in mind, it could take up to 4 minutes for the instance to fully provision and allow you to copy your password. While selecting your instance, click connect, select the "RDP client" tab, and copy the IP address of the instance. Keep track of this IP address and save the password in your password manager. \]
 
-At the top right (while selecting you instance), click connect. Keep in mind, it could take up to 4 minutes for the instance to fully provision and allow you to copy your password. Anyway, when you click connect, select the "RDP client" tab, and copy the IP address of the instance.
-
-Every Windows computer comes with an RDP client. Just click the Windows flag/logo/start menu, type RDP and it's right there.
+To connect, we get basic access through RDP. Every Windows computer comes with an RDP client. Just click the Windows flag/logo/start menu, then type RDP.
 ![RDP client](https://i.ibb.co/RjHXSgt/image.png)
 
-If you're not using Windows, you can use the [Remote Desktop app](https://apps.apple.com/us/app/microsoft-remote-desktop/id1295203466?mt=12) from Microsoft (for Mac) or Remmina (for Linux)
+Not using Windows? There are other options for other OSes. 
+[Remote Desktop app](https://apps.apple.com/us/app/microsoft-remote-desktop/id1295203466?mt=12) from Microsoft (for Mac) or Remmina (for Linux)
 
 You can install Remmina by going to your terminal and typing...
 `sudo apt install remmina`
 
-Once you've put you add the IP address into your RDP client, and logged in using the password you received, you should see your EC2 desktop. Now that you're in Windows, let's get it configured!
+Finally, you're now in your GPU accelerated instance. 
 
-# Step 2: Using the cloudopenstream script
+# Step 3: Using this script
+Using this script is easy, click the start menu inside your server and click the PowerShell button on the start menu. Then copy-paste this code into the PowerShell command prompt. 
 
-This script replaces the manual process this step used to be. For proper instructions of the script, visit this wiki page:
-https://github.com/rionsears/cloudopenstream/wiki/Introduction
+```
+[Net.ServicePointManager]::SecurityProtocol = "tls12, tls11, tls" 
+$DownloadScript = "https://github.com/rionthedeveloper/cloudopenstream/archive/refs/heads/main.zip"  
+$ArchivePath = "$ENV:UserProfile\Downloads\cloudopenstream"  
+(New-Object System.Net.WebClient).DownloadFile($DownloadScript, "$ArchivePath.zip")  
+Expand-Archive "$ArchivePath.zip" -DestinationPath $ArchivePath -Force
+```
 
-# Step 3: Finalizing our setup
+Then go to downloads, open the cloudopenstream folder and right-click `starthere.ps1`, then run with PowerShell.
 
-_**Due to a potential incompatibility, this step has been omitted, we are working on a fix. For more information and development updates, please [visit the issue](https://github.com/rionsears/cloudopenstream/issues/1) on GitHub**_
+# Step 4: Automating to save money
+If you plan to use the instance only for a short term, feel free to skip the steps below. Otherwise, for long term usage, you'll want to setup automation to help save money. Courtesy of TechGuru, we can use a few AWS tools to automate our server. 
 
-Finally, you can now use Open-stream and Moonlight.
-1. Download Moonlight at the official source [here](https://github.com/moonlight-stream/moonlight-qt/releases)
-2. Enter your Elastic IP address
-3. Connect to the instance using RDP
-4. Make sure Open-stream is on (it should automatically start)
-5. Enter the code Moonlight provides on the Open-stream application
-6. Restart the computer fully
-7. Inside Moonlight, choose Desktop if you're using mouse and keyboard. If you're using a controller, it's recommended to use Steam Big Picture. 
+Here's what this means
+* Instead of going to the console, when you're done, just shut down the server. 
+* This terminates our instance and takes a "picture" of our instance. 
+
+This picture is much cheaper than keeping our storage. 
+
+To learn more, view the automation guide:
+https://github.com/keithvassallomt/parsec-aws-automation
+
+If you want to use Sunshine or NiceDCV, you will need to stop reading the guide when you get to creating a launch template. 
+
+If you're using Sunshine or NiceDCV, you'll want to create a network interface and assign an Elastic IP address. This way, when you start up your instance, you won't have to use a different IP address. To do this, you first go the "network interfaces" section of the EC2 dashboard. This is located near the bottom left-hand corner (you may need to scroll). Here you'll create a new network interface. When creating one, you'll need to select that security group you created earlier. Then scroll back up and select Elastic IP addresses. Create a new IP address, a similar process to the network interfaces and assign the Elastic IP to the network interface. Now in your launch template, just specify that every instance launched with your template should be launched with your network interface. Therefore, you don't have to worry about repairing Moonlight or connecting to a new IP address with NiceDCV. Try it out and if you encounter any problems, report it as an issue on GitHub. 
