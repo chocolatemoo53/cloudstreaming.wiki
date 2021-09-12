@@ -49,6 +49,7 @@ Make the ports accessible to the internet (0.0.0.0/0), you can do so by choosing
 Now you're ready to launch your instance, scroll past and check the review summary at the end, then click launch instance. Keep in mind, it could take up to 4 minutes for the instance to fully provision and allow you to copy your password. While selecting your instance, click connect, select the "RDP client" tab, and copy the IP address of the instance. Keep track of this IP address and save the password in your password manager. \]
 
 To connect, we get basic access through RDP. Every Windows computer comes with an RDP client. Just click the Windows flag/logo/start menu, then type RDP.
+
 ![RDP client](https://i.ibb.co/RjHXSgt/image.png)
 
 Not using Windows? There are other options for other OSes. 
