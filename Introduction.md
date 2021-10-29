@@ -30,23 +30,23 @@ https://github.com/parsec-cloud/Cloud-GPU-Updater#supported-gpus
 This prompt asks you if you'd like to download audio drivers. If you choose to, the script will download donationware named VB-CABLE Virtual Audio Device, or VB-CABLE for short. At the time of writing, it is the only audio driver to work fully with each streaming technology (besides NiceDCV)
 
 ## Streaming technology prompt
-This prompt asks you what "streaming technology" you'd like to install. As of time of writing, the script supports NiceDCV, Parsec and Sunshine. Choosing any option will install the streaming technology for you. The recommend option for most people is Sunshine. It works on many devices due to Moonlight. If you don't prefer Moonlight, you can choose Parsec. However, if you currently use an AWS instance or have a NiceDCV license, it is recommended to use it. 
+This prompt asks you what "streaming technology" you'd like to install. At the time of writing, the script supports NiceDCV, Parsec and Sunshine. 
 
-If you choose Sunshine, you will need to input a username and password. This is to secure the settings page; it is required to use Sunshine. Do not open Sunshine before installing video drivers as it will not function correctly. 
+The recommend option for most people is Sunshine. You can stream your instance on many devices by choosing Sunshine. This is due to Sunshine using Moonlight to stream your computer. Moonlight is another open-source project you can find [by clicking here](https://github.com/moonlight-stream). If you choose Sunshine, you will need to input a username and password. This is to secure the settings page; it is required to use Sunshine. Do not open Sunshine before installing video drivers as it will not function correctly. 
+
+If you don't prefer Moonlight, you can choose Parsec. Parsec works well in most cases but is limited in the devices you can stream to. This is recommended if you don't plan to use your server on a niche device like a PS Vita. 
+
+Finally, if you currently use an AWS instance, it is recommended to use NiceDCV. NiceDCV is made by AWS and free for all EC2 instances. However, like Parsec, it is limited in what devices you can stream to. It is still recommended if you need access to your instance over a web browser and if you need a low-latency streaming solution (like for video editing).
 
 # Overview of step two
 The middle of the script, also known as step two, is located inside the steps folder as well. Step two will check if you're using a Windows Server. If you aren't, a portion of step two will be skipped. If you are, it will apply needed fixes and install missing features. Afterward, the first prompt is your password. This is stored as a secured value to PowerShell. The second prompt is your time zone, this needs to be an exact name of your time zone, like "Pacific Standard Time"
 
 # Overview of step three
-The only automatic part of this step is installing Google Chrome. The rest of the software provided is entirely optional. Keep in mind that the software in step three is not open source. If you have recommendations for software, please create an issue on GitHub.
-
-Google Chrome is installed because it is the preferred browser among many people. It is no way a sponsor by Google.
+The only automatic part of this step is installing Google Chrome. The rest of the software provided is entirely optional. Keep in mind that the software in step three is not open source. If you have recommendations for software, please create an issue on GitHub. Google Chrome is installed because it is the preferred browser among many people. It is no way a sponsor by Google.
 
 ## Contribute your code
 Speaking of recommendations, like many projects on GitHub, you can contribute your code to this project. 
 
-1. Fork the script
+1. Fork the script (Please fork for a reason. Forking and abandoning that fork will create unsecure copies of this script due to frequent updating to fix security issues)
 2. Write your original code
 3. Send a pull request and get approved
-
-Please fork for a reason. Forking and abandoning that fork will create unsecure copies of this script due to frequent updating to fix security issues. ## # 
