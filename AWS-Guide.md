@@ -69,7 +69,7 @@ $DownloadScript = "https://github.com/rionthedeveloper/cloudopenstream/archive/r
 $ArchivePath = "$ENV:UserProfile\Downloads\cloudopenstream"  
 (New-Object System.Net.WebClient).DownloadFile($DownloadScript, "$ArchivePath.zip")  
 Expand-Archive "$ArchivePath.zip" -DestinationPath $ArchivePath -Force
-CD $ArchivePath\cloudopenstream\cloudopenstream-main | powershell.exe .\starthere.ps1  
+CD $ArchivePath\cloudopenstream-main | powershell.exe .\starthere.ps1  
 ```
 
 Then go to downloads, open the cloudopenstream folder and right-click `starthere.ps1`, then run with PowerShell. Detailed instructions and explanations can be found in the [Introduction page on the wiki.](https://github.com/rionsears/cloudopenstream/wiki/Introduction)
