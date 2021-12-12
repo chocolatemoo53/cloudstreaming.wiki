@@ -69,12 +69,13 @@ $DownloadScript = "https://github.com/rionthedeveloper/cloudopenstream/archive/r
 $ArchivePath = "$ENV:UserProfile\Downloads\cloudopenstream"  
 (New-Object System.Net.WebClient).DownloadFile($DownloadScript, "$ArchivePath.zip")  
 Expand-Archive "$ArchivePath.zip" -DestinationPath $ArchivePath -Force
+CD $ArchivePath\cloudopenstream\cloudopenstream-main | powershell.exe .\starthere.ps1  
 ```
 
-Then go to downloads, open the cloudopenstream folder and right-click `starthere.ps1`, then run with PowerShell.
+Then go to downloads, open the cloudopenstream folder and right-click `starthere.ps1`, then run with PowerShell. Detailed instructions and explanations can be found in the [Introduction page on the wiki.](https://github.com/rionsears/cloudopenstream/wiki/Introduction)
 
 # Step 4: Automating to save money
-If you plan to use the instance only for a short term, feel free to skip the steps below. Otherwise, for long term usage, you'll want to setup automation to help save money. Courtesy of TechGuru, we can use a few AWS tools to automate our server. 
+If you plan to use the instance only for a short term, feel free to skip the steps below. Otherwise, for long term usage, you'll want to set up automation to help save money. Courtesy of TechGuru, we can use a few AWS tools to automate our server. 
 
 Here's what this means
 * Instead of going to the console, when you're done, just shut down the server. 
@@ -87,4 +88,4 @@ https://github.com/keithvassallomt/parsec-aws-automation
 
 If you want to use Sunshine or NiceDCV, you will need to stop reading the guide when you get to creating a launch template. 
 
-If you're using Sunshine or NiceDCV, you'll want to create a network interface and assign an Elastic IP address. This way, when you start up your instance, you won't have to use a different IP address. To do this, you first go the "network interfaces" section of the EC2 dashboard. This is located near the bottom left-hand corner (you may need to scroll). Here you'll create a new network interface. When creating one, you'll need to select that security group you created earlier. Then scroll back up and select Elastic IP addresses. Create a new IP address, a similar process to the network interfaces and assign the Elastic IP to the network interface. Now in your launch template, just specify that every instance launched with your template should be launched with your network interface. Therefore, you don't have to worry about repairing Moonlight or connecting to a new IP address with NiceDCV. Try it out and if you encounter any problems, report it as an issue on GitHub. 
+If you're using Sunshine or NiceDCV, you'll want to create a network interface and assign an Elastic IP address. This way, when you start up your instance, you won't have to use a different IP address. To do this, you first go to the "network interfaces" section of the EC2 dashboard. This is located near the bottom left-hand corner (you may need to scroll). Here you'll create a new network interface. When creating one, you'll need to select that security group you created earlier. Then scroll back up and select Elastic IP addresses. Create a new IP address, a similar process to the network interfaces, and assign the Elastic IP to the network interface. Now in your launch template, just specify that every instance launched with your template should be launched with your network interface. Therefore, you don't have to worry about repairing Moonlight or connecting to a new IP address with NiceDCV. Try it out and if you encounter any problems, report it as an issue on GitHub. 
