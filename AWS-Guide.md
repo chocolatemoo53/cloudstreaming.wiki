@@ -69,10 +69,10 @@ $DownloadScript = "https://github.com/rionthedeveloper/cloudopenstream/archive/r
 $ArchivePath = "$ENV:UserProfile\Downloads\cloudopenstream"  
 (New-Object System.Net.WebClient).DownloadFile($DownloadScript, "$ArchivePath.zip")  
 Expand-Archive "$ArchivePath.zip" -DestinationPath $ArchivePath -Force
-CD $ArchivePath\cloudopenstream-main | powershell.exe .\starthere.ps1  
+CD $ArchivePath\cloudopenstream-main | powershell.exe .\welcome.ps1  
 ```
 
-Then go to downloads, open the cloudopenstream folder and right-click `starthere.ps1`, then run with PowerShell. Detailed instructions and explanations can be found in the [Introduction page on the wiki.](https://github.com/rionsears/cloudopenstream/wiki/Introduction)
+Detailed instructions and explanations can be found in the [Introduction page on the wiki.](https://github.com/rionsears/cloudopenstream/wiki/Introduction)
 
 # Step 4: Automating to save money
 If you plan to use the instance only for a short term, feel free to skip the steps below. Otherwise, for long term usage, you'll want to set up automation to help save money. Courtesy of TechGuru, we can use a few AWS tools to automate our server. 
