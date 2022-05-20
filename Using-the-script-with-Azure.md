@@ -17,7 +17,7 @@ The immensely popular NC6 promo VMs are not recommended since the M60, although 
 # Step 2: Request a limit increase
 If your account is in good standing and your subscription is not too new (or you converted the Azure for Students Starter subscription), you can begin to request a limit increase from Azure. However, depending on global usage of certain VM types, you may be able to launch without requesting a limit increase.  
 
-# Step 2: Creating a Windows Server instance
+# Step 3: Creating a Windows Server instance
 Login to the Azure portal. You should see your dashboard. On the left-hand side, select the <img src="https://i.ibb.co/sRjQFKw/image.png" width="117px"></a> button then click the create button at the top left-hand side. If you see the image below, you are in the right place!
 
 ![Image of Azure VM dashboard](https://i.ibb.co/B4Rrzyg/image.png)
@@ -68,7 +68,7 @@ You can install Remmina by going to your terminal and typing...
 
 Finally, you're now in your GPU accelerated instance. 
 
-# Step 3: Using this script
+# Step 4: Using this script
 Using this script is easy, click the start menu inside your server and click the PowerShell button on the start menu. Then copy-paste this code into the PowerShell command prompt. 
 
 ```
@@ -82,5 +82,5 @@ CD $ArchivePath\cloudopenstream-main | powershell.exe .\welcome.ps1
 
 Detailed instructions and explanations can be found in the [Introduction page on the wiki.](https://github.com/chocolatemoo53/cloudopenstream/wiki/Introduction)
 
-# Step 4: Creating a storage account
+# Step 5: Creating a storage account
 To store your current games, files, and other important stuff, you'll need to create a storage account. We will not use containers to store our data, instead we will use file shares, which are included as part of all storage accounts.  Storage accounts are significantly cheaper than a managed disk. Go to the search box and type "Storage accounts" and then create a new one. Make sure to select LRS redundancy, as it's the lowest cost redundancy. Then, under "Advanced", enable "Large file shares" under "Azure Files" to increase performance with File Shares. Once it's created, go to "Data storage" and then "File shares", then create a new file share. Once it's created, click connect, and copy the command into PowerShell. 
