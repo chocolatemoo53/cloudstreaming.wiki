@@ -40,7 +40,7 @@ The recommended option for most people is Sunshine. You can stream your instance
 
 If you don't prefer Moonlight, you can choose Parsec. Parsec works well in most cases but is limited to the devices you can stream to. This is recommended if you don't plan to use your server on a niche device like a PS Vita. 
 
-Finally, if you currently use an AWS instance, it is recommended to use NiceDCV. NiceDCV is made by AWS and free for EC2 instances. However, like Parsec, it is limited in what devices you can stream to. It is still recommended if you need access to your instance over a web browser and if you need a low-latency streaming solution (like for video editing).
+Finally, if you currently use an AWS instance, it is recommended to use NiceDCV. NiceDCV is made by AWS and free for EC2 instances. However, like Parsec, it is limited in what devices you can stream to. It is still recommended if you need access to your instance over a web browser and if you need a low latency streaming solution (like for video editing).
 
 # Overview of step two
 The middle of the script, also known as step two, is located inside the "steps" folder as well. Step two will check if you're using a Windows Server. If you aren't, a portion of step two will be skipped. If you are, it will apply needed fixes and install missing features. Afterward, the first prompt is your password. This is stored as a secured value to PowerShell. The second prompt is your time zone, this needs to be an exact name of your time zone, like "Pacific Standard Time"
