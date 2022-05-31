@@ -38,6 +38,8 @@ This prompt asks you what "streaming technology" you'd like to install. At the t
 
 The recommended option for most people is Sunshine. You can stream your instance on many devices by choosing Sunshine. This is due to Sunshine using Moonlight to stream your computer. Moonlight is another open-source project you can find [by clicking here](https://github.com/moonlight-stream). If you choose Sunshine, you will need to input a username and password. This is to secure the settings page and it is required to use Sunshine. Do not open Sunshine before installing video drivers, as it will not function correctly. 
 
+Important! When installing Sunshine, it will need the gamepad driver to function correctly. It will install the Xbox 360 Accessories driver first, which will need you to interact with its installer. Afterward, everything will set up silently/without user intervention. 
+
 If you don't prefer Moonlight, you can choose Parsec. Parsec works well in most cases but is limited to the devices you can stream to. This is recommended if you don't plan to use your server on a niche device like a PS Vita. 
 
 Finally, if you currently use an AWS instance, it is recommended to use NiceDCV. NiceDCV is made by AWS and free for EC2 instances. However, like Parsec, it is limited in what devices you can stream to. It is still recommended if you need access to your instance over a web browser and if you need a low latency streaming solution (like for video editing).
