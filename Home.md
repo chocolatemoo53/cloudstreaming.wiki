@@ -50,12 +50,13 @@ Finally, if you currently use an AWS instance, it is recommended to use NiceDCV.
 Step two will check if you're using a Windows Server. If you aren't, a portion of step two will be skipped. If you are, it will apply needed fixes and install missing features. Sometimes applications don't work if features are missing from Windows, which in the case with Windows Server, is quite a few features. Afterward, the first prompt is your password. It doesn't have to be auto-generated, it's just common for cloud providers to auto-generate the password for you. This is stored as a secured value to PowerShell and then passed onto the registry. The second prompt is your time zone, this needs to be an exact name of your time zone, like "Pacific Standard Time"
 
 # Overview of step three
-This step automatically downloads (mostly closed sourced) software from their official sources. This step just makes things easier to get set up. Since this script is also for gaming, there are a few game clients. Everything will install silently and be setup just like if you did it yourself!
+This step gives you the option to download (mostly closed sourced) software from their official sources. This step just makes things easier to get set up on your cloud computer. Since this script is also for gaming, there are a few game clients. Everything will install silently and be setup just like if you did it yourself!
 
 # Contribute your code
 Like many projects on GitHub, you can contribute your code to this project. Here's the proper steps to do so:
 
 1. Fork the script 
-Side-note: Please fork for a reason. Forking and abandoning that fork will create old copies of this script and someone can accidentally download your old fork. This may cause security issues. For example, when you forked, there may have been a security-based problem, that was fixed post-forking. It also can contain bugs that are fixed on the most recent version, but not your fork. 
 2. Write your code
 3. Send a pull request and get approved
+
+Side-note: Please fork for a reason. Forking and abandoning that fork will create old copies of this script and someone can accidentally download your old fork. This may cause security issues. For example, when you forked, there may have been a security-based problem, that was fixed post-forking. It also can contain bugs that are fixed on the most recent version, but not your fork. 
