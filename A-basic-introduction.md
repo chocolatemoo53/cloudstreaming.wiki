@@ -16,12 +16,14 @@ Once you've connected successfully to your server, copy-paste the code below int
 
 ```
 [Net.ServicePointManager]::SecurityProtocol = "tls12, tls11, tls" 
-$DownloadScript = "https://github.com/rionthedeveloper/cloudopenstream/archive/refs/heads/main.zip"  
+$DownloadScript = "https://github.com/sacelothegreat/cloudopenstream/archive/refs/heads/main.zip"  
 $ArchivePath = "$ENV:UserProfile\Downloads\cloudopenstream"  
 (New-Object System.Net.WebClient).DownloadFile($DownloadScript, "$ArchivePath.zip")  
 Expand-Archive "$ArchivePath.zip" -DestinationPath $ArchivePath -Force
 CD $ArchivePath\cloudopenstream-main | powershell.exe .\welcome.ps1  
 ```
+
+Thank you goes to Parsec for creating that command, it was modified to download this script, instead of the Parsec Cloud Preparation Tool. 
 
 # Overview of step one
 The beginning of the script, also known as step one, is located inside the "steps" folder. Step one is not very complicated, it uses some basic code to download then install a file from the internet. All files come from their official source. There are no buckets for files managed by anyone who works on the project. 
