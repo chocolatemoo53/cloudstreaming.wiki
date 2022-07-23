@@ -15,7 +15,7 @@ You'll need an AWS account; it is free to register, and you do not need to selec
 https://console.aws.amazon.com/
 
 # Step 1: Request a limit increase
-AWS like many cloud providers, rely on you contacting them and asking for a limit increase. This is something only you can do. When requesting a limit increase, you may mention reasons like using it for a workstation. You can request a limit increase by contacting them directly on their support page. This page is linked in the navigation of the AWS console
+AWS like many cloud providers, rely on you contacting them and asking for a limit increase. This is something only you can do. When requesting a limit increase, you may mention reasons like using it for a workstation. You can request a limit increase by contacting them directly on their support page. This page is linked in the navigation of the AWS console. Please make sure you make a request for spot instance and on demand instances, as you may use both, and it will help with the hassle of your initial setup process.  
 
 # Step 2: Creating a Windows Server instance
 Login to your AWS console. When you do, go to the EC2 dashboard. Make sure the region you want is selected. You can do so by checking the area at the top of the AWS console. From here, click the orange launch instance button at the top right of the screen. Then, select Windows Server in the list of options. Make sure it is the base image, not one with containers, or one for another CPU architecture (like ARM)
@@ -80,7 +80,7 @@ Expand-Archive "$ArchivePath.zip" -DestinationPath $ArchivePath -Force
 CD $ArchivePath\cloudopenstream-main | powershell.exe .\welcome.ps1  
 ```
 
-AWS doesn't install GPU drivers for you, when asked, you **need** to install video drivers. During step two, it will ask for your password from AWS; to configure auto-login. Most RDP clients allow you to copy and paste from your local computer to the AWS instance. 
+AWS doesn't install GPU drivers for you, when asked, you **need** to install video drivers.  
 
 # Step 4: Automating to save money
 If you plan to use the instance only for a short term, feel free to skip the steps below. Otherwise, for long term usage, you'll want to set up automation to help save money. Courtesy of TechGuru, we can use a few AWS tools to automate our server. 
@@ -94,6 +94,6 @@ This picture is much cheaper than keeping our storage.
 To learn more, view the automation guide:
 https://github.com/keithvassallomt/parsec-aws-automation
 
-If you want to use Sunshine or NiceDCV, you will need to stop reading the guide when you get to creating a launch template. 
+Important! If you want to use Sunshine or NiceDCV, you will need to stop reading the guide when you get to creating a launch template. 
 
 If you're using Sunshine or NiceDCV, you'll want to create a network interface and assign an Elastic IP address. This way, when you start up your instance, you won't have to use a different IP address. To do this, you first go to the "network interfaces" section of the EC2 dashboard. This is located near the bottom left-hand corner (you may need to scroll). Here you'll create a new network interface. When creating one, you'll need to select that security group you created earlier. Then scroll back up and select Elastic IP addresses. Create a new IP address, a similar process to the network interfaces, and assign the Elastic IP to the network interface. Now in your launch template, just specify that every instance launched with your template should be launched with your network interface. Therefore, you don't have to worry about repairing Moonlight or connecting to a new IP address with NiceDCV. Try it out and if you encounter any problems, report it as an issue on GitHub. 
