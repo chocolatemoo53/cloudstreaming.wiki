@@ -81,7 +81,7 @@ The next thing that needs configuring is your storage amount. You can choose con
 
 Finally under "Advanced details" which you need to click to get open, check the box to turn on spot instances. 
 
-![Request spot instances checked](https://user-images.githubusercontent.com/54446699/234104182-ff9cee7c-746b-49b7-b827-468634f914cc.png)
+![Request spot instances checked](https://user-images.githubusercontent.com/54446699/234109996-e90d969c-46f8-42f1-ae22-8c16c6ff1b9f.png)
 
 Now you're ready to launch your instance, under the summary on the right hand side, you should see something similar to the image below and the button to launch the instance.
 
@@ -118,6 +118,7 @@ With AWS, you can skip using the Parsec tool to install drivers. As AWS says "[G
 [Source: AWS Docs](https://docs.aws.amazon.com/AWSEC2/latest/WindowsGuide/install-nvidia-driver.html)
 
 Therefore, you should choose which you'd like install based on your usage of the machine. First, go to the IAM management console, then security credentials and create an access key using the orange button.
+
 ![Screenshot of access keys dashboard](https://user-images.githubusercontent.com/54446699/234092866-8e8132af-ea87-4992-8fa5-a0054d6513e3.png)
 
 Keep your access key safe or you will have to create another one. Then copy the text below and fill in your keys with a text editor like notepad. Keep it in the exact format it is in or it will not work!
