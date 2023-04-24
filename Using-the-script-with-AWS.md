@@ -22,6 +22,7 @@ AWS like many cloud providers rely on you contacting them and asking for a limit
 Then go to AWS Services and search for EC2 and select "Amazon Elastic Compute Cloud (Amazon EC2)" 
 
 Inside here, search for "G" and then select "All G and VT Spot Instance Requests" where you can then press "Request quota increase" to begin the process. From here, specify that you want four vCPUs. 
+
 ![Search results](https://user-images.githubusercontent.com/54446699/234097923-488df3c9-c17a-4a25-9ee9-0b053fc392b4.png)
 
 AWS may close your support case but don't worry, just reopen the case and specify your reasoning for wanting the limit increase. 
@@ -36,9 +37,11 @@ Under name and tag, click "Add additonal tags" then type in the name of your ins
 Under image, select Windows. Keep in mind, this not Windows 10, instead Windows Server, which does not work with Game Pass games or the Microsoft store. You can import Windows 10 into EC2 but most people don't need to. 
 
 Then you'll want to select the "G4DN.xlarge" instance type.
+
 ![Image showing GD4N selected](https://user-images.githubusercontent.com/54446699/234100701-4abbc76d-d303-4f51-ba49-3d66a264c64a.png)
 
-Underneath key pair (login), create a new key pair, this is used for getting the "Administrator" password. 
+Underneath key pair (login), create a new key pair, this is used for getting the "Administrator" password.
+ 
 ![Key pair screen](https://user-images.githubusercontent.com/54446699/234100218-a19a79df-76f1-42d4-8ae3-3ebbbcf9bc48.png)
 
 Next, you need to set up your security group (like a firewall). This depends on what application you plan to use to stream. As mentioned before, NiceDCV is officially supported and created by AWS. It is very similar to Parsec and like Parsec, it can only stream the desktop. It can also stream your desktop to a web browser. Every instance on AWS has a license as well. 
@@ -65,9 +68,11 @@ TCP:
 Parsec does not need any ports open.
 
 To edit the security group, select the edit button 
+
 ![Edit button](https://user-images.githubusercontent.com/54446699/234102235-41b075ef-cdc0-4fd5-b0fa-e1842e49b9df.png)
 
-Then select "Add security group rule" and add your ports in. The image below is an example, do this for all ports that need to be opened. 
+Then select "Add security group rule" and add your ports in. The image below is an example, do this for all ports that need to be opened.
+ 
 ![Port example](https://user-images.githubusercontent.com/54446699/234102625-63ccc828-aa36-4b32-b1bc-df9f3409230d.png)
 
 The next thing that needs configuring is your storage amount. You can choose considerable amounts (like 1TB) but keep in mind that you still must pay for this storage. The recommended amount of storage is 256 GBs. For larger libraries, 512 GBs is still affordable. When creating this volume, please make sure to uncheck "Delete on termination" by selecting the blue "advanced" link on the top right hand corner. Below is an image highlighted of the things you need to click or configure.  
@@ -75,6 +80,7 @@ The next thing that needs configuring is your storage amount. You can choose con
 ![Highlighted image of storage settings](https://user-images.githubusercontent.com/54446699/234103343-7defdffc-2e70-4012-9fb3-0f6b4f01e3b9.png)
 
 Finally under "Advanced details" which you need to click to get open, check the box to turn on spot instances. 
+
 ![Request spot instances checked](https://user-images.githubusercontent.com/54446699/234104182-ff9cee7c-746b-49b7-b827-468634f914cc.png)
 
 Now you're ready to launch your instance, under the summary on the right hand side, you should see something similar to the image below and the button to launch the instance.
@@ -86,7 +92,7 @@ When you are ready and verified everything, click "launch instance" to start pro
 ![RDP client](https://i.ibb.co/RjHXSgt/image.png)
 
 Not using Windows? There are other options for other OSes. 
-[Remote Desktop app](https://apps.apple.com/us/app/microsoft-remote-desktop/id1295203466?mt=12) from Microsoft (for Mac) or Remmina (for Linux)
+[Remote Desktop app from the App Store](https://apps.apple.com/us/app/microsoft-remote-desktop/id1295203466?mt=12) from Microsoft (for Mac) or Remmina (for Linux)
 
 You can install Remmina by going to your terminal and typing...
 `sudo apt install remmina`
@@ -175,7 +181,7 @@ Instead of going to the console, when you're done, just shut down the server, th
 To learn more, read the automation guide:
 https://github.com/keithvassallomt/parsec-aws-automation#creating-the-automation-script
 
-Step 6: Dynamic DNS
+# Step 6: Dynamic DNS
 
 Finally, the last step is to use a dynamic DNS provider if you're using Sunshine or NiceDCV. This is because you'll be connecting to your instance and the IP address will change after turning off your server, causing your computer to become unpaired to the server. 
 
@@ -189,3 +195,4 @@ By default, it will automatically use your IP address, we want to change it to u
 
 Then select "windows-gui" as shown above and install it based on the instructions. That's it, not just connect to Moonlight or NiceDCV using that domain you made using Duck DNS. 
 
+![Connection to Moonlight example](https://user-images.githubusercontent.com/54446699/234108605-c5fdd2fc-b858-4e64-aad7-e11c6130c9bc.png)
