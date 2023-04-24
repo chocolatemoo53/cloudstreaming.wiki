@@ -192,10 +192,7 @@ To fix this, go to [Duck DNS](https://www.duckdns.org/) (which also happens to b
 
 ![Duck DNS new domain](https://user-images.githubusercontent.com/54446699/234106793-6204bb9b-cf07-43a6-a5e5-2e70b75ce752.png)
 
-By default, it will automatically use your IP address, we want to change it to use AWS' IP address when it assigns it and there's a way to do that! First, go to [the Duck DNS install page](https://www.duckdns.org/install.jsp)
-
-![DuckDNS install page](https://user-images.githubusercontent.com/54446699/234107887-89a8a259-e374-45bc-b0fa-4a4ff68f6d53.png)
-
-Then select "windows-gui" as shown above and install it based on the instructions. That's it, not just connect to Moonlight or NiceDCV using that domain you made using Duck DNS. 
+By default, it will automatically use your IP address, we want to change it to use AWS' IP address when it assigns it and there's a way to do that! 
+First, go to the [the "DuckDNS" repo by XWolfOverride](https://github.com/XWolfOverride/DuckDNS/releases/latest) and download the ZIP archive version (DuckDNS.zip) and open it. From there, use the information from your account to set it up.   
 
 ![Connection to Moonlight example](https://user-images.githubusercontent.com/54446699/234108605-c5fdd2fc-b858-4e64-aad7-e11c6130c9bc.png)
