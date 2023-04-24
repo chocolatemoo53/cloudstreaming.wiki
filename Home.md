@@ -13,11 +13,11 @@ Once you've connected successfully to your server, copy-paste the code below int
 
 ```
 [Net.ServicePointManager]::SecurityProtocol = "tls12, tls11, tls" 
-$DownloadScript = "https://github.com/sacelothegreat/cloudopenstream/archive/refs/heads/main.zip"  
-$ArchivePath = "$ENV:UserProfile\Downloads\cloudopenstream"  
+$DownloadScript = "https://github.com/nonsensemaker/cloudstreaming/archive/refs/heads/main.zip"  
+$ArchivePath = "$ENV:UserProfile\Downloads\cloudstreaming"  
 (New-Object System.Net.WebClient).DownloadFile($DownloadScript, "$ArchivePath.zip")  
 Expand-Archive "$ArchivePath.zip" -DestinationPath $ArchivePath -Force
-CD $ArchivePath\cloudopenstream-main | powershell.exe .\welcome.ps1  
+CD $ArchivePath\cloudstreaming-main | powershell.exe .\welcome.ps1  
 ```
 
 Thank you goes to Parsec for creating that command. It was modified to download this script, instead of the Parsec Cloud Preparation Tool. 
