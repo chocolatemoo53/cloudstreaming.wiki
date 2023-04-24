@@ -133,6 +133,7 @@ Set-AWSCredential `
 Then go into your instance, open PowerShell as an admin and paste it in. This will grant access to S3 for PowerShell, which is used in the next step to grab drivers.
 
 For gaming drivers:
+```
 $Bucket = "nvidia-gaming"
 $KeyPrefix = "windows/latest"
 $LocalPath = "$home\Desktop\NVIDIA"
@@ -144,6 +145,7 @@ foreach ($Object in $Objects) {
         Copy-S3Object -BucketName $Bucket -Key $Object.Key -LocalFile $LocalFilePath -Region us-east-1
     }
 }
+```
 
 Then install the drivers by going to your desktop and selecting the Nvidia folder then installing the driver file from there. Then go back to PowerShell again to run a command to register that driver. 
 
