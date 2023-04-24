@@ -2,36 +2,46 @@ Huge thanks to:
 https://github.com/keithvassallomt/parsec-aws-automation
 
 The purpose of this guide is to:
-* Explain how to use this script on EC2
-* Allow you to install any game or app you want, regardless of the specifications needed to run it.
+* Explain how to use this script on EC2.
+* Allow you to install any game or app you want, on a powerful system capable of most tasks.
 * Do it as cheaply as possible.
 * Achieve advanced gaming features like DLSS and Ray Tracing.
 
-This guide explains how to create a cloud server on AWS. They currently have Tesla T4 (ray tracing capable) server GPUs and AMD V520 (for multiple people) server GPUs. The recommended instance officially supported by this script is the G4DN instance type (the Tesla T4). 
+This guide explains how to create a cloud server on AWS. The recommended instance officially supported by this script is the G4DN instance type (the Tesla T4). 
 
-You may also want to note that AWS and the NICE team created a proprietary piece of software specifically for streaming EC2 instances called NiceDCV. NiceDCV is the recommended way to stream your AWS instance.
+You may also want to note that AWS and the NICE team created a proprietary piece of software specifically for streaming EC2 instances called NiceDCV. NiceDCV is the recommended way to stream your AWS instance but does require some configuration.
 
 You'll need an AWS account; it is free to register, and you do not need to select a paid support plan. 
 https://console.aws.amazon.com/
 
 # Step 1: Request a limit increase
-AWS like many cloud providers, rely on you contacting them and asking for a limit increase. This is something only you can do. When requesting a limit increase, you may mention reasons like using it for a workstation. You can request a limit increase by contacting them directly on their support page. This page is linked in the navigation of the AWS console. Please make sure you make a request for spot instance and on demand instances, as you may use both, and it will help with the hassle of your initial setup process.  
+AWS like many cloud providers rely on you contacting them and asking for a limit increase. This is something only you can do. When requesting a limit increase, you may mention reasons like using it for a workstation or anything you want to say. To do so, open the "Service Quotas" dashboard by searching for it. 
+
+![Screenshot showing service quotas in search](https://user-images.githubusercontent.com/54446699/234097321-dc5b60cf-f8fc-49f6-8ce5-ccee9834a6b4.png)
+
+Then go to AWS Services and search for EC2 and select "Amazon Elastic Compute Cloud (Amazon EC2)" 
+
+Inside here, search for "G" and then select "All G and VT Spot Instance Requests" where you can then press "Request quota increase" to begin the process. From here, specify that you want four vCPUs. 
+![Search results](https://user-images.githubusercontent.com/54446699/234097923-488df3c9-c17a-4a25-9ee9-0b053fc392b4.png)
+
+AWS may close your support case but don't worry, just reopen the case and specify your reasoning for wanting the limit increase. 
 
 # Step 2: Creating a Windows Server instance
-Login to your AWS console. When you do, go to the EC2 dashboard. Make sure the region you want is selected. You can do so by checking the area at the top of the AWS console. From here, click the orange launch instance button at the top right of the screen. Then, select Windows Server in the list of options. Make sure it is the base image, not one with containers, or one for another CPU architecture (like ARM)
+Once your request has been fufilled, go to the EC2 dashboard. Make sure the region you want is selected. Then click the orange "Launch instances" button on the top right of the screen. You'll then brought to the launch an instance screen. 
 
-Then you'll want to select the "G4DN.xlarge" instance
-![G4DN Image](https://raw.githubusercontent.com/keithvassallomt/parsec-aws-automation/master/images/g4dnxlarge.png)
-Image provided by [TechGuru](https://github.com/keithvassallomt)
+Under name and tag, click "Add additonal tags" then type in the name of your instance, and select "Volumes" under "Resource types" which will name the instance whatever you put there. 
 
-The next thing that needs configuring is your storage amount. You can choose considerable amounts (like 1TB) but keep in mind that you still must pay for this storage. The recommended amount of storage is 256 GBs. For larger libraries, 512 GBs is still affordable. When creating this volume, please make sure to uncheck "Delete on termination". 
+![Demonstration of proper tagging](https://user-images.githubusercontent.com/54446699/234099422-f268b842-fa95-4051-ae1f-59d66bfd9037.png)
 
-![Storage](https://raw.githubusercontent.com/keithvassallomt/parsec-aws-automation/master/images/storage.png)
-Image provided by [TechGuru](https://github.com/keithvassallomt)
+Under image, select Windows. Keep in mind, this not Windows 10, instead Windows Server, which does not work with Game Pass games or the Microsoft store. You can import Windows 10 into EC2 but most people don't need to. 
 
-Third is your instance tags. These tags are particularly important in the creation process. They help identify your instance among any other instance, even if you don't have any instances currently active. To properly set them up, you need to add a `Name` tag (that is the name of the tag). For the value of the tag, you can set anything you prefer like `GamingRig`
+Then you'll want to select the "G4DN.xlarge" instance type.
+![Image showing GD4N selected](https://user-images.githubusercontent.com/54446699/234100701-4abbc76d-d303-4f51-ba49-3d66a264c64a.png)
 
-Finally, you need to set up your security group. This depends on what application you plan to use. As mentioned before, NiceDCV is officially supported and created by AWS. Every instance on AWS has a license, therefore it is recommended to use NiceDCV. Especially since the software is of high quality. Parsec is an option and is recommended for current users of Parsec. Finally, for the best experience across all types of instances, the best solution is Sunshine. Both Sunshine and its client (Moonlight) are open source. Not only that, but the video stream is also phenomenal with minimal video compression and a latency-less experience. This is recommended if you want to use a niche device like a Raspberry Pi. 
+Underneath key pair (login), create a new key pair, this is used for getting the "Administrator" password. 
+![Key pair screen](https://user-images.githubusercontent.com/54446699/234100218-a19a79df-76f1-42d4-8ae3-3ebbbcf9bc48.png)
+
+Next, you need to set up your security group (like a firewall). This depends on what application you plan to use to stream. As mentioned before, NiceDCV is officially supported and created by AWS. It is very similar to Parsec and like Parsec, it can only stream the desktop. It can also stream your desktop to a web browser. Every instance on AWS has a license as well. 
 
 The ports for Sunshine are:
 
@@ -52,11 +62,26 @@ TCP:
 8443
 ```
 
-![How to add ports](https://i.ibb.co/0KfgtVt/image.png)
+Parsec does not need any ports open.
 
-Make the ports accessible to the internet (0.0.0.0/0), you can do so by choosing "anywhere" as shown in the screenshot above. 
+To edit the security group, select the edit button 
+![Edit button](https://user-images.githubusercontent.com/54446699/234102235-41b075ef-cdc0-4fd5-b0fa-e1842e49b9df.png)
 
-Now you're ready to launch your instance, scroll past and check the review summary at the end, then click launch instance. Keep in mind, it could take up to 4 minutes for the instance to fully provision and allow you to copy your password. While selecting your instance, click connect, select the "RDP client" tab, and copy the IP address of the instance. Keep track of this IP address and save the password in your password manager. To connect, we need to get basic access through RDP. Every Windows computer comes with an RDP client. Just click the Windows flag/logo/start menu, then type RDP.
+Then select "Add security group rule" and add your ports in. The image below is an example, do this for all ports that need to be opened. 
+![Port example](https://user-images.githubusercontent.com/54446699/234102625-63ccc828-aa36-4b32-b1bc-df9f3409230d.png)
+
+The next thing that needs configuring is your storage amount. You can choose considerable amounts (like 1TB) but keep in mind that you still must pay for this storage. The recommended amount of storage is 256 GBs. For larger libraries, 512 GBs is still affordable. When creating this volume, please make sure to uncheck "Delete on termination" by selecting the blue "advanced" link on the top right hand corner. Below is an image highlighted of the things you need to click or configure.  
+
+![Highlighted image of storage settings](https://user-images.githubusercontent.com/54446699/234103343-7defdffc-2e70-4012-9fb3-0f6b4f01e3b9.png)
+
+Finally under "Advanced details" which you need to click to get open, check the box to turn on spot instances. 
+![Request spot instances checked](https://user-images.githubusercontent.com/54446699/234104182-ff9cee7c-746b-49b7-b827-468634f914cc.png)
+
+Now you're ready to launch your instance, under the summary on the right hand side, you should see something similar to the image below and the button to launch the instance.
+
+![Summary](https://user-images.githubusercontent.com/54446699/234104476-91d6b8e8-7d6e-4f66-963f-fbdf2c8fae78.png)
+
+When you are ready and verified everything, click "launch instance" to start provisioning the server. Keep in mind, it could take up to 4 minutes for the instance to fully provision and allow you to copy your password. While selecting your instance, click connect, select the "RDP client" tab, and copy the IP address of the instance. Keep track of this IP address and save the password in your password manager. To connect, we need to get basic access through RDP. Every Windows computer comes with an RDP client. Just click the Windows flag/logo/start menu, then type RDP.
 
 ![RDP client](https://i.ibb.co/RjHXSgt/image.png)
 
@@ -69,31 +94,98 @@ You can install Remmina by going to your terminal and typing...
 Finally, you're now in your GPU accelerated instance. 
 
 # Step 3: Using this script
-Using this script is easy, click the start menu inside your server and click the PowerShell button on the start menu. Then copy-paste this code into the PowerShell command prompt. 
+Click the start menu inside your server and click the PowerShell button on the start menu. Then copy-paste this code into the PowerShell command prompt. Please skip using Parsec to install video drivers, as that is the next step. 
 
 ```
 [Net.ServicePointManager]::SecurityProtocol = "tls12, tls11, tls" 
-$DownloadScript = "https://github.com/sacelothegreat/cloudopenstream/archive/refs/heads/main.zip"  
-$ArchivePath = "$ENV:UserProfile\Downloads\cloudopenstream"  
+$DownloadScript = "https://github.com/nonsensemaker/cloudstreaming/archive/refs/heads/main.zip"  
+$ArchivePath = "$ENV:UserProfile\Downloads\cloudstreaming"  
 (New-Object System.Net.WebClient).DownloadFile($DownloadScript, "$ArchivePath.zip")  
 Expand-Archive "$ArchivePath.zip" -DestinationPath $ArchivePath -Force
-CD $ArchivePath\cloudopenstream-main | powershell.exe .\welcome.ps1  
+CD $ArchivePath\cloudstreaming-main | powershell.exe .\welcome.ps1  
 ```
 
-AWS doesn't install GPU drivers for you, when asked, you **need** to install video drivers.  
+# Step 4: Video drivers
 
-# Step 4: Automating to save money
+With AWS, you can skip using the Parsec tool to install drivers. As AWS says "[GRID] drivers are certified to provide optimal performance for professional visualization applications that render content such as 3D models or high-resolution videos. You can configure GRID drivers to support two modes. Quadro Virtual Workstations provide access to four 4K displays per GPU. GRID vApps provide RDSH App hosting capabilities." and "[Gaming] drivers contain optimizations for gaming and are updated frequently to provide performance enhancements. They support a single 4K display per GPU."
+
+[Source: AWS Docs](https://docs.aws.amazon.com/AWSEC2/latest/WindowsGuide/install-nvidia-driver.html)
+
+Therefore, you should choose which you'd like install based on your usage of the machine. First, go to the IAM management console, then security credentials and create an access key using the orange button.
+![Screenshot of access keys dashboard](https://user-images.githubusercontent.com/54446699/234092866-8e8132af-ea87-4992-8fa5-a0054d6513e3.png)
+
+Keep your access key safe or you will have to create another one. Then copy the text below and fill in your keys with a text editor like notepad. Keep it in the exact format it is in or it will not work!
+
+```
+Set-AWSCredential `
+                 -AccessKey ACCESSKEY `
+                 -SecretKey SECRETKEY `
+                 -StoreAs default
+```
+
+Then go into your instance, open PowerShell as an admin and paste it in. This will grant access to S3 for PowerShell, which is used in the next step to grab drivers.
+
+For gaming drivers:
+$Bucket = "nvidia-gaming"
+$KeyPrefix = "windows/latest"
+$LocalPath = "$home\Desktop\NVIDIA"
+$Objects = Get-S3Object -BucketName $Bucket -KeyPrefix $KeyPrefix -Region us-east-1
+foreach ($Object in $Objects) {
+    $LocalFileName = $Object.Key
+    if ($LocalFileName -ne '' -and $Object.Size -ne 0) {
+        $LocalFilePath = Join-Path $LocalPath $LocalFileName
+        Copy-S3Object -BucketName $Bucket -Key $Object.Key -LocalFile $LocalFilePath -Region us-east-1
+    }
+}
+
+Then install the drivers by going to your desktop and selecting the Nvidia folder then installing the driver file from there. Then go back to PowerShell again to run a command to register that driver. 
+
+```
+New-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\nvlddmkm\Global" -Name "vGamingMarketplace" -PropertyType "DWord" -Value "2"
+Invoke-WebRequest -Uri "https://nvidia-gaming.s3.amazonaws.com/GridSwCert-Archive/GridSwCertWindows_2021_10_2.cert" -OutFile "$Env:PUBLIC\Documents\GridSwCert.txt"
+```
+
+For GRID drivers:
+This process is similar to the gaming drivers, keep in mind GRID drivers also support four 4K displays, which is what this driver can be used for. 
+
+Open PowerShell, put in this command:
+
+```
+$Bucket = "ec2-windows-nvidia-drivers"
+$KeyPrefix = "latest"
+$LocalPath = "$home\Desktop\NVIDIA"
+$Objects = Get-S3Object -BucketName $Bucket -KeyPrefix $KeyPrefix -Region us-east-1
+foreach ($Object in $Objects) {
+    $LocalFileName = $Object.Key
+    if ($LocalFileName -ne '' -and $Object.Size -ne 0) {
+        $LocalFilePath = Join-Path $LocalPath $LocalFileName
+        Copy-S3Object -BucketName $Bucket -Key $Object.Key -LocalFile $LocalFilePath -Region us-east-1
+    }
+}
+```
+
+Then go to your desktop and download the appropriate driver. The AWS Docs linked above have much more information if needed. Otherwise, this is all you need to get video drivers working. 
+
+# Step 5: Automating to save money
 If you plan to use the instance only for a short term, feel free to skip the steps below. Otherwise, for long term usage, you'll want to set up automation to help save money. Courtesy of TechGuru, we can use a few AWS tools to automate our server. 
 
-Here's what this means
-* Instead of going to the console, when you're done, just shut down the server. 
-* This terminates our instance and takes a "picture" of our instance. 
+Here's what this means:
+Instead of going to the console, when you're done, just shut down the server, this terminates your instance and takes a "picture" of your instance to be launched when you start it back up. This "picture" is much cheaper than keeping our storage actively running. 
 
-This picture is much cheaper than keeping our storage. 
+To learn more, read the automation guide:
+https://github.com/keithvassallomt/parsec-aws-automation#creating-the-automation-script
 
-To learn more, view the automation guide:
-https://github.com/keithvassallomt/parsec-aws-automation
+Step 6: Dynamic DNS
 
-Important! If you want to use Sunshine or NiceDCV, you will need to stop reading the guide when you get to creating a launch template. 
+Finally, the last step is to use a dynamic DNS provider if you're using Sunshine or NiceDCV. This is because you'll be connecting to your instance and the IP address will change after turning off your server, causing your computer to become unpaired to the server. 
 
-If you're using Sunshine or NiceDCV, you'll want to create a network interface and assign an Elastic IP address. This way, when you start up your instance, you won't have to use a different IP address. To do this, you first go to the "network interfaces" section of the EC2 dashboard. This is located near the bottom left-hand corner (you may need to scroll). Here you'll create a new network interface. When creating one, you'll need to select that security group you created earlier. Then scroll back up and select Elastic IP addresses. Create a new IP address, a similar process to the network interfaces, and assign the Elastic IP to the network interface. Now in your launch template, just specify that every instance launched with your template should be launched with your network interface. Therefore, you don't have to worry about repairing Moonlight or connecting to a new IP address with NiceDCV. Try it out and if you encounter any problems, report it as an issue on GitHub. 
+To fix this, go to [Duck DNS](https://www.duckdns.org/) (which also happens to be hosted on AWS) and create an account by clicking the many sign in options at the top. Once logged in, go to domains and create a new domain like below. 
+
+![Duck DNS new domain](https://user-images.githubusercontent.com/54446699/234106793-6204bb9b-cf07-43a6-a5e5-2e70b75ce752.png)
+
+By default, it will automatically use your IP address, we want to change it to use AWS' IP address when it assigns it and there's a way to do that! First, go to [the Duck DNS install page](https://www.duckdns.org/install.jsp)
+
+![DuckDNS install page](https://user-images.githubusercontent.com/54446699/234107887-89a8a259-e374-45bc-b0fa-4a4ff68f6d53.png)
+
+Then select "windows-gui" as shown above and install it based on the instructions. That's it, not just connect to Moonlight or NiceDCV using that domain you made using Duck DNS. 
+
