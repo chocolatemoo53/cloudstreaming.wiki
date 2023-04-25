@@ -130,7 +130,7 @@ Set-AWSCredential `
                  -StoreAs default
 ```
 
-Then go into your instance, open PowerShell as an admin and paste it in. This will grant access to S3 for PowerShell, which is used in the next step to grab drivers.
+Then go into your instance, open PowerShell as an admin and paste it in. This will grant access to S3 for PowerShell, which is used in the next step to grab drivers. In order to download them, just copy the command below into PowerShell and follow the instructions for how to install them. You only need one of these drivers.
 
 For gaming drivers:
 ```
