@@ -31,10 +31,10 @@ The beginning of the script, also known as step one, is located inside the "step
 ## Video driver prompt
 This prompt asks you if you would like to download GPU drivers. If you choose to, the script will download the Parsec GPU updater. Although the GPU updater is under no license, the drivers come from various sources. As previously mentioned, this updater script is [only compatible with certain server GPUs](https://github.com/parsec-cloud/Cloud-GPU-Updater#supported-gpus).
 
-If you're using AWS, you do not need to download video drivers. 
+If you're using AWS, you do not need to download video drivers, please see the guide on how to do so. 
 
 ## Audio driver prompt
-This prompt asks you if you'd like to download audio drivers. If you decide to, the script will download donation-ware named VB-CABLE Virtual Audio Device, or VB-CABLE for short. At the time of writing, it is the only audio driver to work fully with each streaming technology (besides NiceDCV).
+This prompt asks you if you'd like to download audio drivers. If you decide to, the script will download donation-ware named VB-CABLE Virtual Audio Device, or VB-CABLE for short. At the time of writing, it is the only audio driver to work fully with each streaming technology. An exception to this is NiceDCV, as it provides high quality surround drivers for use with the program. 
 
 ## Streaming technology prompt
 This prompt asks you what "streaming technology" you'd like to install. At the time of writing, the script supports NiceDCV, Parsec and Sunshine. 
@@ -46,16 +46,32 @@ Here is a table comparing each program:
 | Supported devices | Desktop (Windows, MacOS (ARM, X86_x64) Linux) | Desktop (Windows (ARM, X86_64), MacOS (ARM, X86_64), Linux (ARM, X86_64), gaming consoles, RPI, Android, IOS, streaming boxes, Steam Link, FireOS tablets etc | Desktop (Windows, Mac, Linux), Android |
 | Supported clouds | AWS, costs money for others | Any | Any |
 | Supported resolution | 4k, multiple monitors | 4k, unsure about multiple monitors | 4k, pay for multiple monitors |
-| Controller support | May require configuration but is supported | May not work on Windows Server | May not work with Windows Server |
+| Controller support | Supported with Windows | May not work on Windows Server | May not work with Windows Server |
 | Price | Free with AWS | Free and open source | Free but can pay for more features |
 | Support | From AWS | Community support | Unsure |
-| Technical knowledge | Some, but usually easy to use | Some, but documentation provided | Low, support site with info |
+| Technical knowledge | Low, documentation provided | Some (caused by bugs), but documentation provided | Low, support site with info |
 
 # Overview of step two
-Step two will check if you're using a Windows Server. If you aren't, a portion of step two will be skipped. If you are, it will apply needed fixes and install missing features. Sometimes applications don't work if features are missing from Windows, which in the case with Windows Server, is quite a few features. Afterward, the first prompt is your password. It doesn't have to be auto-generated, it's just common for cloud providers to auto-generate the password for you. This is stored as a secured value to PowerShell and then passed onto the registry. The second prompt is your time zone, this needs to be an exact name of your time zone, like "Pacific Standard Time"
+Step two will check if you're using a Windows Server. If you aren't, a portion of step two will be skipped as it is not required for normal Windows. If you are, it will apply the same fixes the Parsec Preperation Tool does. 
+
+`Enable-MMAgent -MemoryCompression | Out-Null` 
+
+Memory compression is enabled inside of Windows 10/11 by default to get more out of your physical RAM by compressing some of the pages. 
+
+`Set-Service -Name Audiosrv -StartupType Automatic | Out-Null` 
+
+Sometimes, in Windows Server, audio drivers don't start up automatically. So, occasionally, the driver will not turn on when the computer does. This gets rid of the chance of this happening, if there is even a chance it can. 
+
+`New-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Control" -Name "ServicesPipeTimeout" -Value 600000 -PropertyType "DWord" | Out-Null` 
+
+This simply gives more time for services created by the script to timeout. Which can be important depending on the scenario. 
+
+After applying fixes, the first prompt is your password. It doesn't have to be auto-generated, it's just common for cloud providers to auto-generate the password for you. This is stored as a secured value to PowerShell and then passed onto the registry. Auto-login is set up since some applications will not start up with the computer unless you are logged in. So, if you use Sunshine or another streaming technology, it may not even work when you attempt to connect. 
+
+The next prompt is your time zone, you can leave it blank and is only for convenience. However, it may be useful for you depending on your usage. 
 
 # Overview of step three
-This step gives you the option to download (mostly closed sourced) software from their official sources. This step just makes things easier to get set up on your cloud computer. Since this script is also for gaming, there are a few game clients. Everything will install silently and be setup just like if you did it yourself!
+This step gives you the option to download (mostly closed sourced) software from their official sources. This step just makes things easier to get set up on your cloud computer. Since this script is also for gaming, there are a few game clients. Everything will install silently and be setup just like if you did it yourself! Why have it? It's only because most people want to quickly go through the process of setting up their cloud computers. The script helps to get rid of going to all the links you would normally go through on a new computer. 
 
 # Contribute your code
 Like many projects on GitHub, you can contribute your code to this project. Here's the proper steps to do so:
