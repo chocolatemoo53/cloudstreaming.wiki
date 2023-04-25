@@ -46,10 +46,10 @@ Here is a table comparing each program:
 | Supported devices | Desktop (Windows, MacOS (ARM, X86_x64) Linux) | Desktop (Windows (ARM, X86_64), MacOS (ARM, X86_64), Linux (ARM, X86_64), gaming consoles, RPI, Android, IOS, streaming boxes, Steam Link, FireOS tablets etc | Desktop (Windows, Mac, Linux), Android |
 | Supported clouds | AWS, costs money for others | Any | Any |
 | Supported resolution | 4k, multiple monitors | 4k, unsure about multiple monitors | 4k, pay for multiple monitors |
-| Controller support | Supported with Windows | May not work on Windows Server | May not work with Windows Server |
-| Price | Free with AWS | Free and open source | Free but can pay for more features |
+| Controller support | Supported with Windows client | May not work on Windows Server | May not work with Windows Server |
+| Price | Free with AWS, costs on other clouds | Free and open source | Free but can pay for more features |
 | Support | From AWS | Community support | Unsure |
-| Technical knowledge | Low, documentation provided | Some (caused by bugs), but documentation provided | Low, support site with info |
+| Documentation | Documentation provided | Documentation provided | Support site with info |
 
 # Overview of step two
 Step two will check if you're using a Windows Server. If you aren't, a portion of step two will be skipped as it is not required for normal Windows. If you are, it will apply the same fixes the Parsec Preperation Tool does. 
