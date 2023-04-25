@@ -46,7 +46,7 @@ Here is a table comparing each program:
 | Supported devices | Desktop (Windows, MacOS (ARM, X86_x64) Linux) | Desktop (Windows (ARM, X86_64), MacOS (ARM, X86_64), Linux (ARM, X86_64), gaming consoles, RPI, Android, IOS, streaming boxes, Steam Link, FireOS tablets etc | Desktop (Windows, Mac, Linux), Android |
 | Supported clouds | AWS, costs money for others | Any | Any |
 | Supported resolution | 4k, multiple monitors | 4k, unsure about multiple monitors | 4k, pay for multiple monitors |
-| Controller support | May require configuration | Sometimes doesn't work, may not work on Windows Server | Yes |
+| Controller support | May require configuration but is supported | May not work on Windows Server | May not work with Windows Server |
 | Price | Free with AWS | Free and open source | Free but can pay for more features |
 | Support | From AWS | Community support | Unsure |
 | Technical knowledge | Some, but usually easy to use | Some, but documentation provided | Low, support site with info |
