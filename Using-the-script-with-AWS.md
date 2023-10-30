@@ -7,25 +7,25 @@ The purpose of this guide is to:
 * Do it as cheaply as possible.
 * Achieve advanced gaming features like DLSS and Ray Tracing.
 
-This guide explains how to create a cloud server on AWS. The recommended instance officially supported by this script is the G4DN instance type (the Tesla T4). 
+This guide explains how to create a cloud server on AWS. The recommended instance officially supported by this script is the G4DN instance type (the Tesla T4). The best possible way to stream depends on your needs. 
 
 You may also want to note that AWS and the NICE team created a proprietary piece of software specifically for streaming EC2 instances called NiceDCV. NiceDCV is the recommended way to stream your AWS instance but does require some configuration.
 
-You'll need an AWS account; it is free to register, and you do not need to select a paid support plan. 
+First, you'll need an AWS account; it is free to register, and you do not need to select a paid support plan. 
 https://console.aws.amazon.com/
 
 # Step 1: Request a limit increase
-AWS like many cloud providers rely on you contacting them and asking for a limit increase. This is something only you can do. When requesting a limit increase, you may mention reasons like using it for a workstation or anything you want to say. To do so, open the "Service Quotas" dashboard by searching for it. 
+AWS like many cloud providers rely on you contacting them and asking for a limit increase. This is something only you can do. To do so, open the "Service Quotas" dashboard by searching for it. 
 
 ![Screenshot showing service quotas in search](https://user-images.githubusercontent.com/54446699/234097321-dc5b60cf-f8fc-49f6-8ce5-ccee9834a6b4.png)
 
 Then go to AWS Services and search for EC2 and select "Amazon Elastic Compute Cloud (Amazon EC2)" 
 
-Inside here, search for "G" and then select "All G and VT Spot Instance Requests" where you can then press "Request quota increase" to begin the process. From here, specify that you want four vCPUs. 
+Inside here, search for "G" and then select "All G and VT Spot Instance Requests" where you can then press "Request quota increase" to begin the process. From here, specify that you want four vCPUs. This limit can be larger but four is the minimum. 
 
 ![Search results](https://user-images.githubusercontent.com/54446699/234097923-488df3c9-c17a-4a25-9ee9-0b053fc392b4.png)
 
-AWS may close your support case but don't worry, just reopen the case and specify your reasoning for wanting the limit increase. 
+AWS may close your support case but don't worry, just reopen the case and specify your reasoning for wanting the limit increase. When you reopen it, you may mention reasons like using it for a workstation.
 
 # Step 2: Creating a Windows Server instance
 Once your request has been fufilled, go to the EC2 dashboard. Make sure the region you want is selected. Then click the orange "Launch instances" button on the top right of the screen. You'll then brought to the launch an instance screen. 
@@ -111,6 +111,8 @@ Expand-Archive "$ArchivePath.zip" -DestinationPath $ArchivePath -Force
 CD $ArchivePath\cloudstreaming-main | powershell.exe .\welcome.ps1  
 ```
 
+**If you're using NiceDCV, you don't need to setup automatic login.**
+
 # Step 4: Video drivers
 
 With AWS, you can skip using the Parsec tool to install drivers. As AWS says "[GRID] drivers are certified to provide optimal performance for professional visualization applications that render content such as 3D models or high-resolution videos. You can configure GRID drivers to support two modes. Quadro Virtual Workstations provide access to four 4K displays per GPU. GRID vApps provide RDSH App hosting capabilities." and "[Gaming] drivers contain optimizations for gaming and are updated frequently to provide performance enhancements. They support a single 4K display per GPU."
@@ -120,6 +122,8 @@ With AWS, you can skip using the Parsec tool to install drivers. As AWS says "[G
 Therefore, you should choose which you'd like install based on your usage of the machine. First, go to the IAM management console, then security credentials and create an access key using the orange button.
 
 ![Screenshot of access keys dashboard](https://user-images.githubusercontent.com/54446699/234092866-8e8132af-ea87-4992-8fa5-a0054d6513e3.png)
+
+This is also the **easiest** way to setup keys but the **recommended** way is to create a key specfically for S3, which this guide doesn't cover for right now. 
 
 Keep your access key safe or you will have to create another one. Then copy the text below and fill in your keys with a text editor like notepad. Keep it in the exact format it is in or it will not work!
 
@@ -186,13 +190,58 @@ https://github.com/keithvassallomt/parsec-aws-automation#creating-the-automation
 
 # Step 6: Dynamic DNS
 
-Finally, the last step is to use a dynamic DNS provider if you're using Sunshine or NiceDCV. This is because you'll be connecting to your instance and the IP address will change after turning off your server, causing your computer to become unpaired to the server. 
+Finally, the last step is to use a dynamic DNS provider if you're using Sunshine or NiceDCV. This is because you'll be connecting to your instance and the IP address will change after turning off your server, causing your computer to become unpaired to the server. One way to also fix this is to use an elastic IP address but If you do decide to use an Elastic IP address, you will be charged extra. This is **not** recommended as DuckDNS is a free way to fix this issue.  
 
 To fix this, go to [Duck DNS](https://www.duckdns.org/) (which also happens to be hosted on AWS) and create an account by clicking the many sign in options at the top. Once logged in, go to domains and create a new domain like below. 
 
 ![Duck DNS new domain](https://user-images.githubusercontent.com/54446699/234106793-6204bb9b-cf07-43a6-a5e5-2e70b75ce752.png)
 
-By default, it will automatically use your IP address, we want to change it to use AWS' IP address when it assigns it and there's a way to do that! 
-First, go to the [the "DuckDNS" repo by XWolfOverride](https://github.com/XWolfOverride/DuckDNS/releases/latest) and download the ZIP archive version (DuckDNS.zip) and open it. From there, use the information from your account to set it up.   
+Create a new Lambda function and select the latest version of Python (this was tested with version 3.11) then from there, go to the "Code" tab, if not already there, and paste this code into the empty box. Then, click deploy. 
+
+```
+import http.client
+import boto3
+import botocore
+
+duckdns_domain = 'mydomain' # Just the domain part, exclude duckdns.org
+duckdns_token = 'mytoken'
+instance_region = 'myregion'
+instance_name = 'myinstancename'
+
+def lambda_handler(event, context):
+    try:
+        # Connect to region
+        ec2 = boto3.client('ec2',region_name=instance_region)
+        res_client = boto3.resource('ec2', region_name=instance_region)
+        
+        # Get instance name
+        response = ec2.describe_instances(Filters=[{'Name': 'tag:Name', 'Values': [instance_name]}])
+
+        # Extract the public IP address from the response
+        public_ip_address = response['Reservations'][0]['Instances'][0]['PublicIpAddress']
+
+        # Print the public IP address
+        print(f"Sent a request to DuckDNS to update public IP address of {instance_name} which currently is {public_ip_address}")
+
+        # Update DuckDNS using URL
+        duckdns_update_url = f"https://www.duckdns.org/update?domains={duckdns_domain}&token={duckdns_token}&ip={public_ip_address}"
+
+        # Make HTTP request to update DuckDNS record
+        connection = http.client.HTTPSConnection("www.duckdns.org")
+        connection.request("GET", duckdns_update_url)
+        response = connection.getresponse()
+
+    except botocore.exceptions.ClientError as e:
+        error_code = e.response['Error']['Code']
+        print(f"AWS Error: {error_code} - {e.response['Error']['Message']}")
+    except Exception as e:
+        print(f"Error: {e}")
+```
+
+Then go to the "General configuration" tab and click on edit. 
+
+![General configuration tab](https://github.com/rionsears/cloudstreaming/assets/54446699/b76e69f3-6fa9-43ba-9489-d675457b0bb4)
+
+Then, select your role at the bottom with the "View the xxxxxxx-role-xxxx role on the IAM console". and add the **AmazonEC2FullAccess** permission with "Add permissions" button at the top right. This will allow the function to manage your EC2 instance. This is the same process you did if you followed the steps to create the "SnapAndDelete" function from above. 
 
 ![Connection to Moonlight example](https://user-images.githubusercontent.com/54446699/234108605-c5fdd2fc-b858-4e64-aad7-e11c6130c9bc.png)
