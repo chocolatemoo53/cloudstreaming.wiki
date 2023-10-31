@@ -16,7 +16,7 @@ Once you've connected successfully to your server, copy-paste the code below int
 
 ```
 [Net.ServicePointManager]::SecurityProtocol = "tls12, tls11, tls" 
-$DownloadScript = "https://github.com/nonsensemaker/cloudstreaming/archive/refs/heads/main.zip"  
+$DownloadScript = "https://github.com/rionsears/cloudstreaming/archive/refs/heads/main.zip"  
 $ArchivePath = "$ENV:UserProfile\Downloads\cloudstreaming"  
 (New-Object System.Net.WebClient).DownloadFile($DownloadScript, "$ArchivePath.zip")  
 Expand-Archive "$ArchivePath.zip" -DestinationPath $ArchivePath -Force
@@ -79,5 +79,3 @@ Like many projects on GitHub, you can contribute your code to this project. Here
 1. Fork the script 
 2. Write your code
 3. Send a pull request and get approved
-
-Side-note: Please fork for a reason. Forking and abandoning that fork will create old copies of this script and someone can accidentally download your old fork. This may cause security issues. For example, when you forked, there may have been a security-based problem, that was fixed post-forking. It also can contain bugs that are fixed on the most recent version, but not your fork. 
