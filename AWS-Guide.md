@@ -221,7 +221,7 @@ def lambda_handler(event, context):
         public_ip_address = response['Reservations'][0]['Instances'][0]['PublicIpAddress']
 
         # Print the public IP address
-        print(f"Sent a request to DuckDNS to update public IP address of {instance_name} which currently is {public_ip_address}")
+        print(f"Sending a request to DuckDNS to update public IP address of {instance_name} which currently is {public_ip_address}")
 
         # Update DuckDNS using URL
         duckdns_update_url = f"https://www.duckdns.org/update?domains={duckdns_domain}&token={duckdns_token}&ip={public_ip_address}"
