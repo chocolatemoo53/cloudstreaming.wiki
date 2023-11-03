@@ -158,6 +158,12 @@ New-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\nvlddmkm\Global"
 Invoke-WebRequest -Uri "https://nvidia-gaming.s3.amazonaws.com/GridSwCert-Archive/GridSwCertWindows_2021_10_2.cert" -OutFile "$Env:PUBLIC\Documents\GridSwCert.txt"
 ```
 
+Then run this to move and rename GridSwCert.txt to the public documents folder. 
+
+```
+Invoke-WebRequest -Uri "https://nvidia-gaming.s3.amazonaws.com/GridSwCert-Archive/GridSwCertWindows_2023_9_22.cert" -OutFile "$Env:PUBLIC\Documents\GridSwCert.txt"
+```
+
 For GRID drivers:
 This process is similar to the gaming drivers, keep in mind GRID drivers also support four 4K displays, which is what this driver can be used for. 
 
@@ -177,7 +183,23 @@ foreach ($Object in $Objects) {
 }
 ```
 
-Then go to your desktop and download the appropriate driver. The AWS Docs linked above have much more information if needed. Otherwise, this is all you need to get video drivers working. 
+Then go to your desktop and download the appropriate driver. 
+
+Finally, depending on your instance type, you can optimize the power of the GPU to get the best performance. 
+
+For G4 instances: 
+```
+cd "C:\Windows\System32\DriverStore\FileRepository\nvgrid*\"
+.\nvidia-smi -ac "5001,1590"
+```
+
+For G5 instances: 
+```
+cd "C:\Windows\System32\DriverStore\FileRepository\nvgrid*\"
+.\nvidia-smi -ac "6250,1710"
+```
+
+The AWS Docs linked above have much more information if needed. Otherwise, this is all you need to get video drivers working. 
 
 # Step 5: Automating to save money
 If you plan to use the instance only for a short term, feel free to skip the steps below. Otherwise, for long term usage, you'll want to set up automation to help save money. Courtesy of TechGuru, we can use a few AWS tools to automate our server. 
@@ -190,7 +212,7 @@ https://github.com/keithvassallomt/parsec-aws-automation#creating-the-automation
 
 # Step 6: Dynamic DNS
 
-Finally, the last step is to use a dynamic DNS provider if you're using Sunshine or NiceDCV. This is because you'll be connecting to your instance and the IP address will change after turning off your server, causing your computer to become unpaired to the server. One way to also fix this is to use an elastic IP address but If you do decide to use an Elastic IP address, you will be charged extra. This is **not** recommended as DuckDNS is a free way to fix this issue.  
+Finally, the last step is to use a dynamic DNS provider if you're using Sunshine or NiceDCV. This is because you'll be connecting to your instance and the IP address will change after turning off your server, causing your computer to become unpaired to the server. One way to also fix this is to use an elastic IP address but If you do decide to use an Elastic IP address, you will be charged extra when the instance is not on. This is **not** recommended as DuckDNS is a free way to fix this issue.  
 
 To fix this, go to [Duck DNS](https://www.duckdns.org/) (which also happens to be hosted on AWS) and create an account by clicking the many sign in options at the top. Once logged in, go to domains and create a new domain like below. 
 
