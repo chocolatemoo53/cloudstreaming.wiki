@@ -158,12 +158,6 @@ New-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\nvlddmkm\Global"
 Invoke-WebRequest -Uri "https://nvidia-gaming.s3.amazonaws.com/GridSwCert-Archive/GridSwCertWindows_2021_10_2.cert" -OutFile "$Env:PUBLIC\Documents\GridSwCert.txt"
 ```
 
-Then run this to move and rename GridSwCert.txt to the public documents folder. 
-
-```
-Invoke-WebRequest -Uri "https://nvidia-gaming.s3.amazonaws.com/GridSwCert-Archive/GridSwCertWindows_2023_9_22.cert" -OutFile "$Env:PUBLIC\Documents\GridSwCert.txt"
-```
-
 For GRID drivers:
 This process is similar to the gaming drivers, keep in mind GRID drivers also support four 4K displays, which is what this driver can be used for. 
 
@@ -185,7 +179,7 @@ foreach ($Object in $Objects) {
 
 Then go to your desktop and download the appropriate driver. 
 
-Finally, depending on your instance type, you can optimize the power of the GPU to get the best performance. 
+Depending on your instance type, you can optimize the power of the GPU to get the best performance. 
 
 For G4 instances: 
 ```
@@ -198,6 +192,12 @@ For G5 instances:
 cd "C:\Windows\System32\DriverStore\FileRepository\nvgrid*\"
 .\nvidia-smi -ac "6250,1710"
 ```
+
+Finally, turn HAGs on for Sunshine. Normally this is not needed but Sunshine will mention when running that the feature is off, so it's better to turn it on. 
+
+![HAGs setting on](https://github.com/rionsears/cloudstreaming/assets/54446699/14b798b7-888f-48fa-b613-b6b24eea05a5)
+
+[Picture Source](https://obsproject.com/wiki/How-to-disable-Windows-10-Hardware-GPU-Scheduler)
 
 The AWS Docs linked above have much more information if needed. Otherwise, this is all you need to get video drivers working. 
 
