@@ -264,6 +264,10 @@ Then go to the "General configuration" tab and click on edit.
 
 ![General configuration tab](https://github.com/rionsears/cloudstreaming/assets/54446699/b76e69f3-6fa9-43ba-9489-d675457b0bb4)
 
-Then, select your role at the bottom with the "View the xxxxxxx-role-xxxx role on the IAM console". and add the **AmazonEC2FullAccess** permission with "Add permissions" button at the top right. This will allow the function to manage your EC2 instance. This is the same process you did if you followed the steps to create the "SnapAndDelete" function from above. 
+Then, select your role at the bottom with the "View the xxxxxxx-role-xxxx role on the IAM console". and add the **AmazonEC2FullAccess** permission with "Add permissions" button at the top right. This will allow the function to manage your EC2 instance.
+
+Now, go to EventBridge by search for it in the console and select your region. Create a new rule on the right hand side, with any name and description, and click next. It will ask you for a event pattern, select EC2 as the service, event type as "EC2 State-change Notifaction" then specific state(s) as running and/or pending. Under targets, go to select target type and select Lambda. Choose your DuckDNS function. 
+
+This is a similar process if you followed the steps to create the "SnapAndDelete" function from above. 
 
 ![Connection to Moonlight example](https://user-images.githubusercontent.com/54446699/234108605-c5fdd2fc-b858-4e64-aad7-e11c6130c9bc.png)
