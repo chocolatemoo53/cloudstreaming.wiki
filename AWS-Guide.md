@@ -335,7 +335,7 @@ aws ec2 wait snapshot-completed --snapshot-ids $snapshotId --region $region
 $amiId = aws ec2 create-image --instance-id $instanceId --no-reboot --block-device-mappings "[{\"DeviceName\":\"/dev/sda1\",\"Ebs\":{\"SnapshotId\":\"$snapshotId\",\"VolumeType\":\"gp3\",\"DeleteOnTermination\":false}}]" --query ImageId --region $region --output text
 
 # Start an instance using the created AMI
-aws ec2 run-instances --image-id $amiId --instance-type $instanceType --subnet-id $subnetId --key-name $keyPairName --region $region --instance-market-options MarketType=spot
+aws ec2 run-instances --image-id $amiId --instance-type $instanceType --key-name $keyPairName --region $region --instance-market-options MarketType=spot
 ```
 
 For instance type, you'll want to put the literal name like "g5.xlarge"
