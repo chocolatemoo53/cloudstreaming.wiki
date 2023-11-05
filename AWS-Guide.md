@@ -7,14 +7,14 @@ The purpose of this guide is to:
 * Do it as cheaply as possible.
 * Achieve advanced gaming features like DLSS and Ray Tracing.
 
-This guide explains how to create a cloud server on AWS. The recommended instance officially supported by this script is the G4DN instance type (the Tesla T4). The best possible way to stream depends on your needs. 
+This guide explains how to create a cloud server on AWS. The recommended instance recommended by this script is the G4DN instance type (the Tesla T4). However, the best possible way to stream depends on your needs. For example, if you want more power, you can choose G5 instances. 
 
-You may also want to note that AWS and the NICE team created a proprietary piece of software specifically for streaming EC2 instances called NiceDCV. NiceDCV is the recommended way to stream your AWS instance but does require some configuration.
+You may also want to note that AWS and the NICE team created a proprietary piece of software specifically for streaming EC2 instances called NiceDCV. NiceDCV is the recommended way to stream AWS but it's not the only way. 
 
-First, you'll need an AWS account; it is free to register, and you do not need to select a paid support plan. 
-https://console.aws.amazon.com/
+First, you'll need an AWS account; it is free to register and you do not need to select a paid support plan: https://console.aws.amazon.com/
 
 # Step 1: Request a limit increase
+
 AWS like many cloud providers rely on you contacting them and asking for a limit increase. This is something only you can do. To do so, open the "Service Quotas" dashboard by searching for it. 
 
 ![Screenshot showing service quotas in search](https://user-images.githubusercontent.com/54446699/234097321-dc5b60cf-f8fc-49f6-8ce5-ccee9834a6b4.png)
@@ -25,10 +25,15 @@ Inside here, search for "G" and then select "All G and VT Spot Instance Requests
 
 ![Search results](https://user-images.githubusercontent.com/54446699/234097923-488df3c9-c17a-4a25-9ee9-0b053fc392b4.png)
 
-AWS may close your support case but don't worry, just reopen the case and specify your reasoning for wanting the limit increase. When you reopen it, you may mention reasons like using it for a workstation.
+AWS may close your support case but don't worry, just reopen the case and specify your reasoning for wanting the limit increase. When you reopen it, you may mention reasons like using it for a workstation. Make sure to mention what region! 
 
 # Step 2: Creating a Windows Server instance
-Once your request has been fufilled, go to the EC2 dashboard. Make sure the region you want is selected. Then click the orange "Launch instances" button on the top right of the screen. You'll then brought to the launch an instance screen. 
+
+Once your request has been fufilled, go to the EC2 dashboard. Make sure the region you want is selected. 
+
+The region you want **can** be different from what you're close to. For example, Northern California (us-west-1) has spot instances but nearby Oregon has spot instances which are not only cheaper but also have G5 instances. You'll want to evaluate the best option for you by going to [the spot instance pricing page on AWS](https://aws.amazon.com/ec2/spot/pricing/).
+
+Then click the orange "Launch instances" button on the top right of the screen. You'll then brought to the launch an instance screen. 
 
 Under name and tag, click "Add additonal tags" then type in the name of your instance, and select "Volumes" under "Resource types" which will name the instance whatever you put there. 
 
@@ -49,21 +54,23 @@ Next, you need to set up your security group (like a firewall). This depends on 
 The ports for Sunshine are:
 
 TCP:
-```
-35043, 47984, 47989, 47995, 47996, 48010 
-```
+`35043`
+`47984`
+`47989` 
+`47995` 
+`47996` 
+`48010` 
 
 UDP:
-```
-47998, 47999, 48000, 48010
-```
+`47998`
+`47999`
+`48000`
+`48010`
 
 The port for NiceDCV is:
 
 TCP:
-```
-8443
-```
+`8443`
 
 Parsec does not need any ports open.
 
@@ -201,18 +208,143 @@ Finally, turn HAGs on for Sunshine. Normally this is not needed but Sunshine wil
 
 The AWS Docs linked above have much more information if needed. Otherwise, this is all you need to get video drivers working. 
 
-# Step 5: Automating to save money
-If you plan to use the instance only for a short term, feel free to skip the steps below. Otherwise, for long term usage, you'll want to set up automation to help save money. Courtesy of TechGuru, we can use a few AWS tools to automate our server. 
+The last thing is to install NiceDCV. It may sound weird but your display won't work, as it won't find an output device, according to Sunshine. You don't actually have to use NiceDCV but it will fix the display problem for Sunshine and even Parsec. 
 
-Here's what this means:
-Instead of going to the console, when you're done, just shut down the server, this terminates your instance and takes a "picture" of your instance to be launched when you start it back up. This "picture" is much cheaper than keeping our storage actively running. 
+# Step 5: Making storage cheaper
 
-To learn more, read the automation guide:
-https://github.com/keithvassallomt/parsec-aws-automation#creating-the-automation-script
+Initially, this section contained a Lambda function to snapshot your EBS storage. However, snapshots, are still quite expensive. The solution is to use a cold hard drive and a different Lambda function. The process is this: first, you install your stuff onto regular GP3 EBS storage. Afterward, you turn off your instance and the script will convert the GP3 storage into a snapshot and then converts it into a hard drive. Deleting the snapshot, which was only temporary. According to AWS, "you are billed for how large the snapshot is and how long you keep the snapshot." so since we aren't keeping the snapshot, the cost should be relatively low. 
+
+First, create a Lambda function to convert the GP3 storage into a cold HDD whenever the instance is terminated. 
+
+```
+import boto3
+import logging
+
+logger = logging.getLogger()
+logger.setLevel(logging.INFO)
+
+instance_name = 'YOUR INSTANCE NAME GOES HERE'
+instance_region = 'YOUR REGION GOES HERE'
+
+def lambda_handler(event, context):
+    ec2 = boto3.client('ec2', region_name=instance_region)
+
+    # Make sure the instance name and region are valid with logging
+    if not instance_name or not instance_region:
+        logger.error("Invalid input parameters. Please provide valid instance name and region.")
+        return {
+            'statusCode': 400,
+            'body': 'Invalid input parameters.'
+        }
+    
+    # Describe instances with the specific name tag
+    instances = ec2.describe_instances(Filters=[
+        {'Name': 'tag:Name', 'Values': [instance_name]}
+    ])['Reservations']
+    
+    for instance in instances:
+        instance_id = instance['Instances'][0]['InstanceId']
+        
+        # Describe GP3 volumes attached to the instance
+        gp3_volumes = ec2.describe_volumes(Filters=[
+            {'Name': 'attachment.instance-id', 'Values': [instance_id]},
+            {'Name': 'volume-type', 'Values': ['gp3']}
+        ])['Volumes']
+        
+        for volume in gp3_volumes:
+            # Create a snapshot of the GP3 volume
+            snapshot = ec2.create_snapshot(VolumeId=volume['VolumeId'])
+            snapshot_id = snapshot['SnapshotId']
+            # Create a new Cold HDD volume from the snapshot
+            ec2.create_volume(SnapshotId=snapshot_id, VolumeType='sc1', AvailabilityZone=volume['AvailabilityZone'])
+            # Delete the snapshot
+            ec2.delete_snapshot(SnapshotId=snapshot_id)
+    
+    return {
+        'statusCode': 200,
+        'body': 'GP3 to Cold HDD conversion completed successfully!'
+    }
+```
+
+Now, go to the "General configuration" tab and click on edit.
+
+![General configuration tab](https://github.com/rionsears/cloudstreaming/assets/54446699/b76e69f3-6fa9-43ba-9489-d675457b0bb4)
+
+First, you'll want to change the timeout to the max time which is 15 minutes. 
+
+Then, select your role at the bottom with the "View the xxxxxxx-role-xxxx role on the IAM console". and add the **AmazonEC2FullAccess** permission with "Add permissions" button at the top right. This will allow the function to manage your EC2 instance.
+
+Now, go to EventBridge by searching for it in the console and select your region. Create a new rule on the right hand side, with any name and description, and click next. It will ask you for a event pattern, select EC2 as the service, event type as "EC2 State-change Notifaction" then specific state(s) as terminated. Under targets, go to select target type and select Lambda. Choose your ConvertGP3toHDD function. This will appear in the Lambda dashboard. 
+
+## Step 5.5: Automating instance start/setup
+
+Technically, the above step won't work that the absolute best if you don't set this up, but it is still optional if you're not looking to run a script on your local computer to make the instance startup easier. AKA not going directly to AWS to start up your instance. 
+
+[Now install AWS onto your computer](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) and use essentially the same process as when you installed the video drivers, except you'll only use the same credentials. Instead, type in aws configure in your terminal and configure the CLI using the prompts there. The output can be json. 
+
+![AWS configure terminal](https://github.com/rionsears/cloudstreaming/assets/54446699/bffba7c0-04b1-4643-bd97-8c0c97adb719)
+
+Image by [TechGuru](https://github.com/keithvassallomt/parsec-aws-automation#creating-the-automation-script)
+
+This part depends on your computer, if you're using Windows, you can use this script:
+
+For **Windows**
+
+```
+# Set variables
+$volumeId = "VOL_ID"
+$instanceId = "INSTANCE_ID"
+$instanceType = "INSTANCE_TYPE"
+$keyPairName = "KEY_PAIR_NAME"
+$region = "YOUR_REGION"
+$description = "Snapshot for AMI"
+
+# Create a snapshot of the Cold HDD volume
+$snapshotId = aws ec2 create-snapshot --volume-id $volumeId --description $description --query SnapshotId --region $region --output text
+
+# Wait for the snapshot to complete
+aws ec2 wait snapshot-completed --snapshot-ids $snapshotId --region $region
+
+# Create an AMI from the snapshot
+$amiId = aws ec2 create-image --instance-id $instanceId --no-reboot --block-device-mappings "[{\"DeviceName\":\"/dev/sda1\",\"Ebs\":{\"SnapshotId\":\"$snapshotId\",\"VolumeType\":\"gp3\",\"DeleteOnTermination\":false}}]" --query ImageId --region $region --output text
+
+# Start an instance using the created AMI
+aws ec2 run-instances --image-id $amiId --instance-type #instanceType --subnet-id $subnetId --key-name $keyPairName --region $region --instance-market-options MarketType=spot
+```
+
+For **Linux/MacOS**
+
+```
+#!/bin/bash
+
+# Set variables
+volumeId="VOL_ID"
+instanceId="INSTANCE_ID"
+instanceType="INSTANCE_TYPE"
+keyPairName="KEY_PAIR_NAME"
+region="YOUR_REGION"
+description="Snapshot for AMI"
+
+# Create a snapshot of the Cold HDD volume
+snapshotId=$(aws ec2 create-snapshot --volume-id $volumeId --description "$description" --query SnapshotId --region $region --output text)
+
+# Wait for the snapshot to complete
+aws ec2 wait snapshot-completed --snapshot-ids $snapshotId --region $region
+
+# Create an AMI from the snapshot
+$amiId = aws ec2 create-image --instance-id $instanceId --no-reboot --block-device-mappings "[{\"DeviceName\":\"/dev/sda1\",\"Ebs\":{\"SnapshotId\":\"$snapshotId\",\"VolumeType\":\"gp3\",\"DeleteOnTermination\":false}}]" --query ImageId --region $region --output text
+
+# Start an instance using the created AMI
+aws ec2 run-instances --image-id $amiId --instance-type $instanceType --subnet-id $subnetId --key-name $keyPairName --region $region --instance-market-options MarketType=spot
+```
+
+For instance type, you'll want to put the literal name like "g5.xlarge"
+
+Now, whenever you're ready to start your server, just launch this script!
 
 # Step 6: Dynamic DNS
 
-Finally, the last step is to use a dynamic DNS provider if you're using Sunshine or NiceDCV. This is because you'll be connecting to your instance and the IP address will change after turning off your server, causing your computer to become unpaired to the server. One way to also fix this is to use an elastic IP address but If you do decide to use an Elastic IP address, you will be charged extra when the instance is not on. This is **not** recommended as DuckDNS is a free way to fix this issue.  
+Finally, the last step is to use a dynamic DNS provider if you're using Sunshine or NiceDCV. This is because you'll be connecting to your instance and the IP address will change after turning off your server, causing your computer to become unpaired to the server. One way to also fix this is to use an elastic IP address but if you do decide to use an Elastic IP address, you will be charged extra when the instance is not on. This is **not** recommended as DuckDNS is a free way to fix this issue.  
 
 To fix this, go to [Duck DNS](https://www.duckdns.org/) (which also happens to be hosted on AWS) and create an account by clicking the many sign in options at the top. Once logged in, go to domains and create a new domain like below. 
 
@@ -266,8 +398,8 @@ Then go to the "General configuration" tab and click on edit.
 
 Then, select your role at the bottom with the "View the xxxxxxx-role-xxxx role on the IAM console". and add the **AmazonEC2FullAccess** permission with "Add permissions" button at the top right. This will allow the function to manage your EC2 instance.
 
-Now, go to EventBridge by search for it in the console and select your region. Create a new rule on the right hand side, with any name and description, and click next. It will ask you for a event pattern, select EC2 as the service, event type as "EC2 State-change Notifaction" then specific state(s) as running and/or pending. Under targets, go to select target type and select Lambda. Choose your DuckDNS function. 
-
-This is a similar process if you followed the steps to create the "SnapAndDelete" function from above. 
+Now, go to EventBridge by searching for it in the console and select your region. Create a new rule on the right hand side, with any name and description, and click next. It will ask you for a event pattern, select EC2 as the service, event type as "EC2 State-change Notifaction" then specific state(s) as running and/or pending. Under targets, go to select target type and select Lambda. Choose your DuckDNS function. 
 
 ![Connection to Moonlight example](https://user-images.githubusercontent.com/54446699/234108605-c5fdd2fc-b858-4e64-aad7-e11c6130c9bc.png)
+
+Finally, the end result is a very cost effective workstation instance on AWS, which runs a very powerful workstation GPU ready for lots of things. We've accomplished this by first requesting the best priced instance by using spot instances. Then we used this script to quickly setup the basics needed for our instance to run. Afterward, we installed the best video drivers for our use case. We moved onto making our storage cheaper and making it easier to start and setup an instance everytime we want to use it. Then finally, made it easier to access our instance when we have a dynamic IP addresses, which was done to save money. 
