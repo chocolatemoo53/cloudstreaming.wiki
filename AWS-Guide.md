@@ -435,6 +435,16 @@ Now, go to EventBridge by searching for it in the console and select your region
 ![Connection to Moonlight example](https://user-images.githubusercontent.com/54446699/234108605-c5fdd2fc-b858-4e64-aad7-e11c6130c9bc.png)
 
 ## A note for NiceDCV:
-NiceDCV will make your instance seem unlicensed. [You must follow the instructions in the AWS Docs](https://docs.aws.amazon.com/dcv/latest/adminguide/setting-up-license.html). Then, add this your local script where it creates the AMI for you. Or implement this a different way you may know.  
+NiceDCV will make your instance seem unlicensed if you launch it without a role. [You must follow the instructions in the AWS Docs](https://docs.aws.amazon.com/dcv/latest/adminguide/setting-up-license.html) and create a role for NiceDCV. Then, add this your local script where it creates the AMI for you by replacing the run instances line with: 
 
-Finally, the end result is a very cost effective workstation instance on AWS, which runs a very powerful workstation GPU ready for lots of things. We've accomplished this by first requesting the best priced instance by using spot instances. Then we used this script to quickly setup the basics needed for our instance to run. Afterward, we installed the best video drivers for our use case. We moved onto making our storage cheaper and making it easier to start and setup an instance everytime we want to use it. Then finally, made it easier to access our instance when we have a dynamic IP addresses, which was done to save money. 
+```
+aws ec2 run-instances --image-id $amiId --instance-type $instanceType --key-name $keyPairName --iam-instance-profile Name=$iamRoleName --region $region
+```
+
+You also have to add iamRoleName to the top (below description) like below:
+
+```
+iamRoleName="myrolename"
+```
+
+Finally, the end result is a very cost effective workstation instance on AWS, which runs a very powerful workstation GPU ready for lots of things. We've accomplished this first when we requested the best priced instances by using spot instances. Then we used this script to quickly setup the basics needed for our instance to run. Afterward, we installed the best video drivers for our use case. We moved onto making our storage cheaper and making it easier to start and setup an instance everytime we want to use it. Then finally, made it easier to access our instance when we have a dynamic IP addresses, which was done to save money. 
