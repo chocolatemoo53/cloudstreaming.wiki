@@ -200,6 +200,10 @@ cd "C:\Windows\System32\DriverStore\FileRepository\nvgrid*\"
 .\nvidia-smi -ac "6250,1710"
 ```
 
+The last thing is to install NiceDCV. It may sound weird but your display won't work, as it won't find an output device, according to Sunshine. You don't actually have to use NiceDCV but it will fix the display problem for Sunshine and even Parsec. 
+
+You can now logout of RDP and connect to your instance through whatever way you chosen. 
+
 Finally, turn HAGs on for Sunshine. Normally this is not needed but Sunshine will mention when running that the feature is off, so it's better to turn it on. 
 
 ![HAGs setting on](https://github.com/rionsears/cloudstreaming/assets/54446699/14b798b7-888f-48fa-b613-b6b24eea05a5)
@@ -208,9 +212,11 @@ Finally, turn HAGs on for Sunshine. Normally this is not needed but Sunshine wil
 
 The AWS Docs linked above have much more information if needed. Otherwise, this is all you need to get video drivers working. 
 
-The last thing is to install NiceDCV. It may sound weird but your display won't work, as it won't find an output device, according to Sunshine. You don't actually have to use NiceDCV but it will fix the display problem for Sunshine and even Parsec. 
+You can now turn off your instance by shutting down within Windows. 
 
 # Step 5: Making storage cheaper
+
+Plan to only use your server temporarily? You may not need these next steps! However, this saves considerable amounts of money, especially for long term usage. Please consider setting this up. 
 
 Initially, this section contained a Lambda function to snapshot your EBS storage. However, snapshots, are still quite expensive. The solution is to use a cold hard drive and a different Lambda function. The process is this: first, you install your stuff onto regular GP3 EBS storage. Afterward, you turn off your instance and the script will convert the GP3 storage into a snapshot and then converts it into a hard drive. Deleting the snapshot, which was only temporary. According to AWS, "you are billed for how large the snapshot is and how long you keep the snapshot." so since we aren't keeping the snapshot, the cost should be relatively low. 
 
@@ -222,7 +228,7 @@ import botocore
 
 instance_name = 'myinstancename'
 instance_region = 'myregion'
-instance_size = 128
+instance_size = xxx
 
 def lambda_handler(event, context):
     ec2 = boto3.client('ec2', region_name=instance_region)
@@ -256,10 +262,25 @@ def lambda_handler(event, context):
 
     # Create a new Cold HDD volume from the snapshot
     for snap_id in snaps_created:
-        ec2.create_volume(SnapshotId=snap_id, VolumeType='sc1', AvailabilityZone=volume['AvailabilityZone'])
+        new_volume_response = ec2.create_volume(
+            SnapshotId=snap_id,
+            VolumeType='sc1',
+            AvailabilityZone=volume['AvailabilityZone'],
+            TagSpecifications=[
+                {
+                    'ResourceType': 'volume',
+                    'Tags': [
+                        {
+                            'Key': 'Name',
+                            'Value': instance_name
+                        },
+                    ]
+                },
+            ]
+        )
         # Delete the snapshot
         ec2.delete_snapshot(SnapshotId=snap_id)
-        print("Created Cold HDD volume from snapshot: {}".format(snap_id))
+        print("Created Cold HDD volume from snapshot: {}, VolumeId: {}".format(snap_id, new_volume_response['VolumeId']))
     
     # Delete any current AMIs
     images = ec2.describe_images(Owners=['self'])['Images']
@@ -285,6 +306,10 @@ Then, select your role at the bottom with the "View the xxxxxxx-role-xxxx role o
 
 Now, go to EventBridge by searching for it in the console and select your region. Create a new rule on the right hand side, with any name and description, and click next. It will ask you for a event pattern, select EC2 as the service, event type as "EC2 State-change Notifaction" then specific state(s) as terminated. Under targets, go to select target type and select Lambda. Choose your ConvertGP3toHDD function. This will appear in the Lambda dashboard. 
 
+Now, you need to "test" it, which will do the actual process the script is meant to do. Click on the test tab and then select invoke in the top right corner. Your logs should essentially say what the images says. 
+
+![Lambda logs](https://github.com/rionsears/cloudstreaming/assets/54446699/cc24ff1a-dcda-436d-b5c3-0bb70d426d14)
+
 ## Step 5.5: Automating instance start/setup
 
 Technically, the above step won't work that the absolute best if you don't set this up, but it is still optional if you're not looking to run a script on your local computer to make the instance startup easier. AKA not going directly to AWS to start up your instance. 
@@ -301,15 +326,14 @@ For **Windows**
 
 ```
 # Set variables
-$volumeId = "VOL_ID"
-$instanceId = "INSTANCE_ID"
-$instanceType = "INSTANCE_TYPE"
-$keyPairName = "KEY_PAIR_NAME"
-$region = "YOUR_REGION"
+$instanceId = "myinstancename"
+$instanceType = "myinstancetype"
+$keyPairName = "mykeypair"
+$region = "myregion"
 $description = "Snapshot for AMI"
 
 # Create a snapshot of the Cold HDD volume
-$snapshotId = aws ec2 create-snapshot --volume-id $volumeId --description $description --query SnapshotId --region $region --output text
+$snapshotId = aws ec2 create-snapshot --volume-id $instanceId --description $description --query SnapshotId --region $region --output text
 
 # Wait for the snapshot to complete
 aws ec2 wait snapshot-completed --snapshot-ids $snapshotId --region $region
@@ -327,15 +351,14 @@ For **Linux/MacOS**
 #!/bin/bash
 
 # Set variables
-volumeId="VOL_ID"
-instanceId="INSTANCE_ID"
-instanceType="INSTANCE_TYPE"
-keyPairName="KEY_PAIR_NAME"
-region="YOUR_REGION"
+instanceId="myinstancename"
+instanceType="myinstancetype"
+keyPairName="mykeypair"
+region="myregion"
 description="Snapshot for AMI"
 
 # Create a snapshot of the Cold HDD volume
-snapshotId=$(aws ec2 create-snapshot --volume-id $volumeId --description "$description" --query SnapshotId --region $region --output text)
+snapshotId=$(aws ec2 create-snapshot --volume-id $instanceId --description "$description" --query SnapshotId --region $region --output text)
 
 # Wait for the snapshot to complete
 aws ec2 wait snapshot-completed --snapshot-ids $snapshotId --region $region
@@ -410,5 +433,8 @@ Then, select your role at the bottom with the "View the xxxxxxx-role-xxxx role o
 Now, go to EventBridge by searching for it in the console and select your region. Create a new rule on the right hand side, with any name and description, and click next. It will ask you for a event pattern, select EC2 as the service, event type as "EC2 State-change Notifaction" then specific state(s) as running and/or pending. Under targets, go to select target type and select Lambda. Choose your DuckDNS function. 
 
 ![Connection to Moonlight example](https://user-images.githubusercontent.com/54446699/234108605-c5fdd2fc-b858-4e64-aad7-e11c6130c9bc.png)
+
+## A note for NiceDCV:
+NiceDCV will make your instance seem unlicensed. [You must follow the instructions in the AWS Docs](https://docs.aws.amazon.com/dcv/latest/adminguide/setting-up-license.html). Then, add this your local script where it creates the AMI for you. Or implement this a different way you may know.  
 
 Finally, the end result is a very cost effective workstation instance on AWS, which runs a very powerful workstation GPU ready for lots of things. We've accomplished this by first requesting the best priced instance by using spot instances. Then we used this script to quickly setup the basics needed for our instance to run. Afterward, we installed the best video drivers for our use case. We moved onto making our storage cheaper and making it easier to start and setup an instance everytime we want to use it. Then finally, made it easier to access our instance when we have a dynamic IP addresses, which was done to save money. 
