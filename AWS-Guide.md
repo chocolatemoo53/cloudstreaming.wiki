@@ -332,6 +332,9 @@ $keyPairName = "mykeypair"
 $region = "myregion"
 $description = "Snapshot for AMI"
 
+# Get volume's ID from AWS
+volumeId=$(aws ec2 describe-instances --instance-ids $instanceId --query 'Reservations[0].Instances[0].BlockDeviceMappings[0].Ebs.VolumeId' --region $region --output text)
+
 # Create a snapshot of the Cold HDD volume
 $snapshotId = aws ec2 create-snapshot --volume-id $instanceId --description $description --query SnapshotId --region $region --output text
 
@@ -339,7 +342,7 @@ $snapshotId = aws ec2 create-snapshot --volume-id $instanceId --description $des
 aws ec2 wait snapshot-completed --snapshot-ids $snapshotId --region $region
 
 # Create an AMI from the snapshot
-$amiId = aws ec2 create-image --instance-id $instanceId --no-reboot --block-device-mappings "[{\"DeviceName\":\"/dev/sda1\",\"Ebs\":{\"SnapshotId\":\"$snapshotId\",\"VolumeType\":\"gp3\",\"DeleteOnTermination\":false}}]" --query ImageId --region $region --output text
+$amiId=$(aws ec2 create-image --instance-id $instanceId --no-reboot --block-device-mappings "[{\"DeviceName\":\"/dev/sda1\",\"Ebs\":{\"SnapshotId\":\"$snapshotId\",\"VolumeType\":\"gp3\",\"DeleteOnTermination\":false}}]" --query ImageId --region $region --output text)
 
 # Start an instance using the created AMI
 aws ec2 run-instances --image-id $amiId --instance-type #instanceType --subnet-id $subnetId --key-name $keyPairName --region $region --instance-market-options MarketType=spot
@@ -357,14 +360,17 @@ keyPairName="mykeypair"
 region="myregion"
 description="Snapshot for AMI"
 
+# Get volume's ID from AWS
+volumeId=$(aws ec2 describe-instances --instance-ids $instanceId --query 'Reservations[0].Instances[0].BlockDeviceMappings[0].Ebs.VolumeId' --region $region --output text)
+
 # Create a snapshot of the Cold HDD volume
-snapshotId=$(aws ec2 create-snapshot --volume-id $instanceId --description "$description" --query SnapshotId --region $region --output text)
+snapshotId=$(aws ec2 create-snapshot --volume-id $volumeId --description "$description" --query SnapshotId --region $region --output text)
 
 # Wait for the snapshot to complete
 aws ec2 wait snapshot-completed --snapshot-ids $snapshotId --region $region
 
 # Create an AMI from the snapshot
-$amiId = aws ec2 create-image --instance-id $instanceId --no-reboot --block-device-mappings "[{\"DeviceName\":\"/dev/sda1\",\"Ebs\":{\"SnapshotId\":\"$snapshotId\",\"VolumeType\":\"gp3\",\"DeleteOnTermination\":false}}]" --query ImageId --region $region --output text
+$amiId=$(aws ec2 create-image --instance-id $instanceId --no-reboot --block-device-mappings "[{\"DeviceName\":\"/dev/sda1\",\"Ebs\":{\"SnapshotId\":\"$snapshotId\",\"VolumeType\":\"gp3\",\"DeleteOnTermination\":false}}]" --query ImageId --region $region --output text)
 
 # Start an instance using the created AMI
 aws ec2 run-instances --image-id $amiId --instance-type $instanceType --key-name $keyPairName --region $region --instance-market-options MarketType=spot
