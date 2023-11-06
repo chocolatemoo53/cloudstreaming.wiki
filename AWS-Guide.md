@@ -218,52 +218,61 @@ First, create a Lambda function to convert the GP3 storage into a cold HDD whene
 
 ```
 import boto3
-import logging
+import botocore
 
-logger = logging.getLogger()
-logger.setLevel(logging.INFO)
-
-instance_name = 'YOUR INSTANCE NAME GOES HERE'
-instance_region = 'YOUR REGION GOES HERE'
+instance_name = 'myinstancename'
+instance_region = 'myregion'
+instance_size = 128
 
 def lambda_handler(event, context):
     ec2 = boto3.client('ec2', region_name=instance_region)
+    res_client = boto3.resource('ec2', region_name=instance_region)
 
-    # Make sure the instance name and region are valid with logging
-    if not instance_name or not instance_region:
-        logger.error("Invalid input parameters. Please provide valid instance name and region.")
-        return {
-            'statusCode': 400,
-            'body': 'Invalid input parameters.'
-        }
+    # Get all available volumes    
+    volumes = ec2.describe_volumes(Filters=[{'Name': 'status', 'Values': ['available']}])['Volumes'] 
+
+    # Get all volumes for the given instance    
+    volumes_to_delete = []
+    snaps_created = []
     
-    # Describe instances with the specific name tag
-    instances = ec2.describe_instances(Filters=[
-        {'Name': 'tag:Name', 'Values': [instance_name]}
-    ])['Reservations']
+    for volume in volumes:
+        if 'Tags' not in volume:
+            continue
+        for tag in volume['Tags']:
+            if tag['Key'] == 'Name' and tag['Value'] == instance_name:
+                volumes_to_delete.append(volume)
+                # Create a snapshot of the volume
+                snap = ec2.create_snapshot(VolumeId=volume['VolumeId'])
+                snap_id = snap['SnapshotId']
+                snaps_created.append(snap_id)
+                snap_waiter = ec2.get_waiter('snapshot_completed')
+                try:
+                    snap_waiter.wait(SnapshotIds=[snap_id], WaiterConfig={'Delay': 15,'MaxAttempts': 59 })
+                except botocore.exceptions.WaiterError as e:
+                    print("Could not create snapshot, aborting")
+                    print(e.message)
+                    return
+                print("Created snapshot: {}".format(snap_id))
+
+    # Create a new Cold HDD volume from the snapshot
+    for snap_id in snaps_created:
+        ec2.create_volume(SnapshotId=snap_id, VolumeType='sc1', AvailabilityZone=volume['AvailabilityZone'])
+        # Delete the snapshot
+        ec2.delete_snapshot(SnapshotId=snap_id)
+        print("Created Cold HDD volume from snapshot: {}".format(snap_id))
     
-    for instance in instances:
-        instance_id = instance['Instances'][0]['InstanceId']
-        
-        # Describe GP3 volumes attached to the instance
-        gp3_volumes = ec2.describe_volumes(Filters=[
-            {'Name': 'attachment.instance-id', 'Values': [instance_id]},
-            {'Name': 'volume-type', 'Values': ['gp3']}
-        ])['Volumes']
-        
-        for volume in gp3_volumes:
-            # Create a snapshot of the GP3 volume
-            snapshot = ec2.create_snapshot(VolumeId=volume['VolumeId'])
-            snapshot_id = snapshot['SnapshotId']
-            # Create a new Cold HDD volume from the snapshot
-            ec2.create_volume(SnapshotId=snapshot_id, VolumeType='sc1', AvailabilityZone=volume['AvailabilityZone'])
-            # Delete the snapshot
-            ec2.delete_snapshot(SnapshotId=snapshot_id)
+    # Delete any current AMIs
+    images = ec2.describe_images(Owners=['self'])['Images']
+    for ami in images:
+        if ami['Name'] == instance_name:
+            print('Deleting image {}'.format(ami['ImageId']))
+            ec2.deregister_image(DryRun=False, ImageId=ami['ImageId'])
     
-    return {
-        'statusCode': 200,
-        'body': 'GP3 to Cold HDD conversion completed successfully!'
-    }
+    # Delete the volumes
+    for volume in volumes_to_delete:
+        v = res_client.Volume(volume['VolumeId'])
+        print("Deleting EBS volume: {}, Size: {} GiB".format(v.id, v.size))
+        v.delete()
 ```
 
 Now, go to the "General configuration" tab and click on edit.
