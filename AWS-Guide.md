@@ -325,27 +325,64 @@ This part depends on your computer, if you're using Windows, you can use this sc
 For **Windows**
 
 ```
-# Set variables
-$instanceId = "myinstancename"
-$instanceType = "myinstancetype"
-$keyPairName = "mykeypair"
-$region = "myregion"
-$description = "Snapshot for AMI"
+# Define variables
+$INSTANCE_NAME = 'yourinstancename'
+$TARGET_INSTANCE_TYPE = 'yourinstancetype'  # Specify the desired instance type
+$SECURITY_GROUP_ID = 'sg-xxxxxxxxxxxxxx'  # Specify the desired security group ID
+$REGION = 'yourinstanceregion'  # Specify your AWS region
 
-# Get volume's ID from AWS
-volumeId=$(aws ec2 describe-instances --instance-ids $instanceId --query 'Reservations[0].Instances[0].BlockDeviceMappings[0].Ebs.VolumeId' --region $region --output text)
+# Get the volume ID for the instance
+$VOLUME_ID = (aws ec2 describe-volumes --filters "Name=tag:Name,Values=$INSTANCE_NAME" `
+    "Name=status,Values=available" "Name=volume-type,Values=sc1" `
+    --query "Volumes[0].VolumeId" --output text --region $REGION)
 
-# Create a snapshot of the Cold HDD volume
-$snapshotId = aws ec2 create-snapshot --volume-id $instanceId --description $description --query SnapshotId --region $region --output text
+if (-not $VOLUME_ID -or $VOLUME_ID -eq "None") {
+    Write-Output "Error: Unable to retrieve valid volume ID for the specified instance name."
+    exit 1
+}
 
-# Wait for the snapshot to complete
-aws ec2 wait snapshot-completed --snapshot-ids $snapshotId --region $region
+# Create a snapshot of the volume
+$SNAPSHOT_ID = (aws ec2 create-snapshot --volume-id $VOLUME_ID --description "Snapshot for AMI" `
+    --query "SnapshotId" --output text --region $REGION)
 
-# Create an AMI from the snapshot
-$amiId=$(aws ec2 create-image --instance-id $instanceId --no-reboot --block-device-mappings "[{\"DeviceName\":\"/dev/sda1\",\"Ebs\":{\"SnapshotId\":\"$snapshotId\",\"VolumeType\":\"gp3\",\"DeleteOnTermination\":false}}]" --query ImageId --region $region --output text)
+# Wait for the snapshot to be completed
+aws ec2 wait snapshot-completed --snapshot-ids $SNAPSHOT_ID --region $REGION
 
-# Start an instance using the created AMI
-aws ec2 run-instances --image-id $amiId --instance-type #instanceType --subnet-id $subnetId --key-name $keyPairName --region $region --instance-market-options MarketType=spot
+# Register an AMI from the snapshot
+$AMI_ID = (aws ec2 register-image --block-device-mappings "[{\"DeviceName\":\"/dev/sda1\",\"Ebs\":{\"SnapshotId\":\"$SNAPSHOT_ID\",\"VolumeType\":\"gp3\",\"DeleteOnTermination\":false}}]" `
+    --name "AMI for $INSTANCE_NAME" --description "AMI created from cold HDD snapshot" `
+    --architecture x86_64 --root-device-name "/dev/sda1" --query "ImageId" --output text --region $REGION)
+
+Write-Output "AMI $AMI_ID registered from snapshot $SNAPSHOT_ID"
+
+# Request a Spot instance with specified parameters
+$REQUEST_ID = (aws ec2 request-spot-instances --instance-count 1 --type "one-time" `
+    --launch-specification "{\"ImageId\":\"$AMI_ID\",\"InstanceType\":\"$TARGET_INSTANCE_TYPE\",\"SecurityGroupIds\":[\"$SECURITY_GROUP_ID\"]}" `
+    --query "SpotInstanceRequests[0].SpotInstanceRequestId" --output text --region $REGION)
+
+Write-Output "Spot instance requested with ID: $REQUEST_ID"
+
+# Wait for the Spot instance request to be fulfilled
+aws ec2 wait spot-instance-request-fulfilled --spot-instance-request-ids $REQUEST_ID --region $REGION
+
+# Get the Spot instance ID
+$INSTANCE_ID = (aws ec2 describe-spot-instance-requests --spot-instance-request-ids $REQUEST_ID `
+    --query "SpotInstanceRequests[0].InstanceId" --output text --region $REGION)
+
+Write-Output "Spot instance $INSTANCE_ID launched from AMI $AMI_ID with instance type $TARGET_INSTANCE_TYPE, gp3 volume, and security group $SECURITY_GROUP_ID"
+
+# Tagging the launched instance with the specified name tag
+aws ec2 create-tags --resources $INSTANCE_ID --tags Key=Name,Value=$INSTANCE_NAME --region $REGION
+
+# Tagging the storage with the specified name tag
+aws ec2 create-tags --resources $GP3VOLUME_ID --tags Key=Name,Value=$INSTANCE_NAME --region $REGION
+
+Write-Output "Tags added to the launched instance and storage."
+
+Write-Output "Deleting cold HDD, AMI, and snapshot..."
+aws ec2 deregister-image --image-id $AMI_ID --region $REGION
+aws ec2 delete-snapshot --snapshot-id $SNAPSHOT_ID --region $REGION
+aws ec2 delete-volume --volume-id $VOLUME_ID --region $REGION
 ```
 
 For **Linux/MacOS**
@@ -353,27 +390,67 @@ For **Linux/MacOS**
 ```
 #!/bin/bash
 
-# Set variables
-instanceId="myinstancename"
-instanceType="myinstancetype"
-keyPairName="mykeypair"
-region="myregion"
-description="Snapshot for AMI"
+INSTANCE_NAME='yourinstancename'
+TARGET_INSTANCE_TYPE='yourinstancetype'  # Specify the desired instance type
+SECURITY_GROUP_ID='sg-xxxxxxxxxxxxxx'  # Specify the desired security group ID
+REGION='yourinstanceregion'  # Specify your AWS region
 
-# Get volume's ID from AWS
-volumeId=$(aws ec2 describe-instances --instance-ids $instanceId --query 'Reservations[0].Instances[0].BlockDeviceMappings[0].Ebs.VolumeId' --region $region --output text)
+# Get the volume ID for the instance
+VOLUME_ID=$(aws ec2 describe-volumes --filters "Name=tag:Name,Values=$INSTANCE_NAME" \
+    "Name=status,Values=available" "Name=volume-type,Values=sc1" \
+    --query "Volumes[0].VolumeId" --output text --region $REGION)
 
-# Create a snapshot of the Cold HDD volume
-snapshotId=$(aws ec2 create-snapshot --volume-id $volumeId --description "$description" --query SnapshotId --region $region --output text)
+if [ -z "$VOLUME_ID" ] || [ "$VOLUME_ID" == "None" ]; then
+    echo "Error: Unable to retrieve valid volume ID for the specified instance name."
+    exit 1
+fi
 
-# Wait for the snapshot to complete
-aws ec2 wait snapshot-completed --snapshot-ids $snapshotId --region $region
+# Create a snapshot of the volume
+SNAPSHOT_ID=$(aws ec2 create-snapshot --volume-id $VOLUME_ID --description "Snapshot for AMI" \
+    --query "SnapshotId" --output text --region $REGION)
 
-# Create an AMI from the snapshot
-$amiId=$(aws ec2 create-image --instance-id $instanceId --no-reboot --block-device-mappings "[{\"DeviceName\":\"/dev/sda1\",\"Ebs\":{\"SnapshotId\":\"$snapshotId\",\"VolumeType\":\"gp3\",\"DeleteOnTermination\":false}}]" --query ImageId --region $region --output text)
+# Wait for the snapshot to be completed
+aws ec2 wait snapshot-completed --snapshot-ids $SNAPSHOT_ID --region $REGION
 
-# Start an instance using the created AMI
-aws ec2 run-instances --image-id $amiId --instance-type $instanceType --key-name $keyPairName --region $region --instance-market-options MarketType=spot
+# Register an AMI from the snapshot
+AMI_ID=$(aws ec2 register-image  --block-device-mappings '[{"DeviceName":"/dev/sda1","Ebs":{"SnapshotId":"'$SNAPSHOT_ID'","VolumeType":"gp3","DeleteOnTermination":false}}]' \
+    --name "AMI for $INSTANCE_NAME" --description "AMI created from cold HDD snapshot" \
+    --architecture x86_64 \
+    --root-device-name "/dev/sda1" --query "ImageId" --output text --region $REGION)
+
+echo "AMI $AMI_ID registered from snapshot $SNAPSHOT_ID"
+
+# Request a Spot instance with specified parameters
+REQUEST_ID=$(aws ec2 request-spot-instances --instance-count 1 --type "one-time" \
+    --launch-specification "{\"ImageId\":\"$AMI_ID\",\"InstanceType\":\"$TARGET_INSTANCE_TYPE\",\"SecurityGroupIds\":[\"$SECURITY_GROUP_ID\"]}" \
+    --query "SpotInstanceRequests[0].SpotInstanceRequestId" --output text --region $REGION)
+
+echo "Spot instance requested with ID: $REQUEST_ID"
+
+# Wait for the Spot instance request to be fulfilled
+aws ec2 wait spot-instance-request-fulfilled --spot-instance-request-ids $REQUEST_ID --region $REGION
+
+# Get the Spot instance ID
+INSTANCE_ID=$(aws ec2 describe-spot-instance-requests --spot-instance-request-ids $REQUEST_ID \
+    --query "SpotInstanceRequests[0].InstanceId" --output text --region $REGION)
+
+echo "Spot instance $INSTANCE_ID launched from AMI $AMI_ID with instance type $TARGET_INSTANCE_TYPE, gp3 volume, and security group $SECURITY_GROUP_ID"
+
+# Tagging the launched instance with the specified name tag
+aws ec2 create-tags --resources $INSTANCE_ID --tags Key=Name,Value=$INSTANCE_NAME --region $REGION
+
+# Get GP3 volume
+GP3VOLUME_ID=$(aws ec2 describe-volumes --filters "Name=volume-type,Values=gp3" --query "Volumes[0].VolumeId" --output text --region $REGION)
+
+# Tagging the storage with the specified name tag
+aws ec2 create-tags --resources $GP3VOLUME_ID --tags Key=Name,Value=$INSTANCE_NAME --region $REGION
+
+echo "Tags added to the launched instance and storage."
+
+echo "Deleting cold HDD, AMI, and snapshot..."
+aws ec2 deregister-image --image-id $AMI_ID --region $REGION
+aws ec2 delete-snapshot --snapshot-id $SNAPSHOT_ID --region $REGION
+aws ec2 delete-volume --volume-id $VOLUME_ID --region $REGION
 ```
 
 For instance type, you'll want to put the literal name like "g5.xlarge"
@@ -395,10 +472,10 @@ import http.client
 import boto3
 import botocore
 
-duckdns_domain = 'mydomain' # Just the domain part, exclude duckdns.org
-duckdns_token = 'mytoken'
-instance_region = 'myregion'
-instance_name = 'myinstancename'
+duckdns_domain = 'yourdomain' # Just the domain part, exclude duckdns.org
+duckdns_token = 'yourtoken'
+instance_region = 'yourinstanceregion'
+instance_name = 'yourinstancename'
 
 def lambda_handler(event, context):
     try:
@@ -439,18 +516,5 @@ Then, select your role at the bottom with the "View the xxxxxxx-role-xxxx role o
 Now, go to EventBridge by searching for it in the console and select your region. Create a new rule on the right hand side, with any name and description, and click next. It will ask you for a event pattern, select EC2 as the service, event type as "EC2 State-change Notifaction" then specific state(s) as running and/or pending. Under targets, go to select target type and select Lambda. Choose your DuckDNS function. 
 
 ![Connection to Moonlight example](https://user-images.githubusercontent.com/54446699/234108605-c5fdd2fc-b858-4e64-aad7-e11c6130c9bc.png)
-
-## A note for NiceDCV:
-NiceDCV will make your instance seem unlicensed if you launch it without a role. [You must follow the instructions in the AWS Docs](https://docs.aws.amazon.com/dcv/latest/adminguide/setting-up-license.html) and create a role for NiceDCV. Then, add this your local script where it creates the AMI for you by replacing the run instances line with: 
-
-```
-aws ec2 run-instances --image-id $amiId --instance-type $instanceType --key-name $keyPairName --iam-instance-profile Name=$iamRoleName --region $region
-```
-
-You also have to add iamRoleName to the top (below description) like below:
-
-```
-iamRoleName="myrolename"
-```
 
 Finally, the end result is a very cost effective workstation instance on AWS, which runs a very powerful workstation GPU ready for lots of things. We've accomplished this first when we requested the best priced instances by using spot instances. Then we used this script to quickly setup the basics needed for our instance to run. Afterward, we installed the best video drivers for our use case. We moved onto making our storage cheaper and making it easier to start and setup an instance everytime we want to use it. Then finally, made it easier to access our instance when we have a dynamic IP addresses, which was done to save money. 
