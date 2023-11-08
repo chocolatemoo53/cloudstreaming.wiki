@@ -226,44 +226,32 @@ First, create a Lambda function to convert the GP3 storage into a cold HDD whene
 import boto3
 import botocore
 
-instance_name = 'myinstancename'
-instance_region = 'myregion'
-instance_size = xxx
+instance_name = 'Workstation'
+instance_region = 'us-west-2'
 
 def lambda_handler(event, context):
-    ec2 = boto3.client('ec2', region_name=instance_region)
-    res_client = boto3.resource('ec2', region_name=instance_region)
-
-    # Get all available volumes    
-    volumes = ec2.describe_volumes(Filters=[{'Name': 'status', 'Values': ['available']}])['Volumes'] 
-
-    # Get all volumes for the given instance    
-    volumes_to_delete = []
-    snaps_created = []
+    ec2 = boto3.client('ec2')
     
-    for volume in volumes:
-        if 'Tags' not in volume:
-            continue
-        for tag in volume['Tags']:
-            if tag['Key'] == 'Name' and tag['Value'] == instance_name:
-                volumes_to_delete.append(volume)
-                # Create a snapshot of the volume
-                snap = ec2.create_snapshot(VolumeId=volume['VolumeId'])
-                snap_id = snap['SnapshotId']
-                snaps_created.append(snap_id)
-                snap_waiter = ec2.get_waiter('snapshot_completed')
-                try:
-                    snap_waiter.wait(SnapshotIds=[snap_id], WaiterConfig={'Delay': 15,'MaxAttempts': 59 })
-                except botocore.exceptions.WaiterError as e:
-                    print("Could not create snapshot, aborting")
-                    print(e.message)
-                    return
-                print("Created snapshot: {}".format(snap_id))
+    # Connect to region
+    ec2 = boto3.client('ec2',region_name=instance_region)
+    res_client = boto3.resource('ec2', region_name=instance_region)
+    
+    # Get all available volumes    
+    volumetodelete = ec2.describe_volumes(Filters=[{'Name': 'status', 'Values': ['available']},
+                                        {'Name': 'tag:Name', 'Values': [instance_name]}])['Volumes']
 
-    # Create a new Cold HDD volume from the snapshot
-    for snap_id in snaps_created:
-        new_volume_response = ec2.create_volume(
-            SnapshotId=snap_id,
+        # Create a snapshot of the GP3 volume
+        snapshot_response = ec2.create_snapshot(VolumeId=volumetodelete, Description=f"Snapshot for {instance_name}")
+        snapshot_id = snapshot_response['SnapshotId']
+        
+        # Wait for the snapshot to be completed
+        ec2.get_waiter('snapshot_completed').wait(SnapshotIds=[snapshot_id])
+        
+        print(f'Snapshot {snapshot_id} created.')
+        
+        # Create a COLD HDD (sc1) volume from the snapshot
+        cold_hdd_response = ec2.create_volume(
+            SnapshotId=snapshot_id,
             VolumeType='sc1',
             AvailabilityZone=volume['AvailabilityZone'],
             TagSpecifications=[
@@ -278,22 +266,18 @@ def lambda_handler(event, context):
                 },
             ]
         )
-        # Delete the snapshot
-        ec2.delete_snapshot(SnapshotId=snap_id)
-        print("Created Cold HDD volume from snapshot: {}, VolumeId: {}".format(snap_id, new_volume_response['VolumeId']))
-    
-    # Delete any current AMIs
-    images = ec2.describe_images(Owners=['self'])['Images']
-    for ami in images:
-        if ami['Name'] == instance_name:
-            print('Deleting image {}'.format(ami['ImageId']))
-            ec2.deregister_image(DryRun=False, ImageId=ami['ImageId'])
-    
-    # Delete the volumes
-    for volume in volumes_to_delete:
-        v = res_client.Volume(volume['VolumeId'])
-        print("Deleting EBS volume: {}, Size: {} GiB".format(v.id, v.size))
-        v.delete()
+        cold_hdd_volume_id = cold_hdd_response['VolumeId']
+        
+        print(f'New sc1 volume {cold_hdd_volume_id} created.')
+        
+        # Tag the COLD HDD volume with the instance's name
+        ec2.create_tags(Resources=[cold_hdd_volume_id], Tags=[{'Key': 'Name', 'Value': instance_name}])
+        
+        # Delete the snapshot and GP3 volume
+        ec2.delete_snapshot(SnapshotId=snapshot_id)
+        print(f'Snapshot {snapshot_id} deleted.')
+        ec2.delete_volume(VolumeId=gp3_volume['VolumeId'])
+        print(f'GP3 volume {gp3_volume["VolumeId"]} deleted.')
 ```
 
 Now, go to the "General configuration" tab and click on edit.
@@ -518,3 +502,9 @@ Now, go to EventBridge by searching for it in the console and select your region
 ![Connection to Moonlight example](https://user-images.githubusercontent.com/54446699/234108605-c5fdd2fc-b858-4e64-aad7-e11c6130c9bc.png)
 
 Finally, the end result is a very cost effective workstation instance on AWS, which runs a very powerful workstation GPU ready for lots of things. We've accomplished this first when we requested the best priced instances by using spot instances. Then we used this script to quickly setup the basics needed for our instance to run. Afterward, we installed the best video drivers for our use case. We moved onto making our storage cheaper and making it easier to start and setup an instance everytime we want to use it. Then finally, made it easier to access our instance when we have a dynamic IP addresses, which was done to save money. 
+
+# Pricing Overview
+Assuming ten hours of usage, you would be charged about $2.50 for the instance (us-west-2). For your storage, if it was kept the entire month, you would only play 0.015 * your storage amount. For example, 128 gigabytes totals to 0.015 * 128 which equals 1.92. This is cheaper compared to snapshot pricing kept for the entire month at $6.40. The more you store, the better the savings as well. For example, snapshot pricing for 512 gigabytes is $25.60 vs 7.68. Bandwidth pricing is pretty expensive so try to not use too much bandwidth. Download a few games every month, rather than your entire library to fit a large drive. If you do use a large amount of bandwidth, it costs 0.09 cents (although even that's not very clear) per gig. 
+
+# Optional: Faster storage
+These instances come with a NVMe drive built-in. However, it erases your data after turning it off. You can sync your EBS volume and the NVME drive together to backup the NVMe to the EBS. These drives are faster than the default GP3 volume and have lower latency but you can also modify GP3 volumes to match their speed. AWS has low speeds and not true speeds of an actual NVMe drive. The larger the instance, the faster the drive. This is completely optional, you should just use the EBS volume. 
