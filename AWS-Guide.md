@@ -111,7 +111,7 @@ Click the start menu inside your server and click the PowerShell button on the s
 
 ```
 [Net.ServicePointManager]::SecurityProtocol = "tls12, tls11, tls" 
-$DownloadScript = "https://github.com/rionsears/cloudstreaming/archive/refs/heads/main.zip"  
+$DownloadScript = "https://github.com/nonsensemaker/cloudstreaming/archive/refs/heads/main.zip"  
 $ArchivePath = "$ENV:UserProfile\Downloads\cloudstreaming"  
 (New-Object System.Net.WebClient).DownloadFile($DownloadScript, "$ArchivePath.zip")  
 Expand-Archive "$ArchivePath.zip" -DestinationPath $ArchivePath -Force
@@ -206,7 +206,7 @@ You can now logout of RDP and connect to your instance through whatever way you 
 
 Finally, turn HAGs on for Sunshine. Normally this is not needed but Sunshine will mention when running that the feature is off, so it's better to turn it on. 
 
-![HAGs setting on](https://github.com/rionsears/cloudstreaming/assets/54446699/14b798b7-888f-48fa-b613-b6b24eea05a5)
+![HAGs setting on](https://github.com/nonsensemaker/cloudstreaming/assets/54446699/14b798b7-888f-48fa-b613-b6b24eea05a5)
 
 [Picture Source](https://obsproject.com/wiki/How-to-disable-Windows-10-Hardware-GPU-Scheduler)
 
@@ -282,7 +282,7 @@ def lambda_handler(event, context):
 
 Now, go to the "General configuration" tab and click on edit.
 
-![General configuration tab](https://github.com/rionsears/cloudstreaming/assets/54446699/b76e69f3-6fa9-43ba-9489-d675457b0bb4)
+![General configuration tab](https://github.com/nonsensenmaker/cloudstreaming/assets/54446699/b76e69f3-6fa9-43ba-9489-d675457b0bb4)
 
 First, you'll want to change the timeout to the max time which is 15 minutes. 
 
@@ -292,7 +292,7 @@ Now, go to EventBridge by searching for it in the console and select your region
 
 Now, you need to "test" it, which will do the actual process the script is meant to do. Click on the test tab and then select invoke in the top right corner. Your logs should essentially say what the images says. 
 
-![Lambda logs](https://github.com/rionsears/cloudstreaming/assets/54446699/cc24ff1a-dcda-436d-b5c3-0bb70d426d14)
+![Lambda logs](https://github.com/nonsensemaker/cloudstreaming/assets/54446699/cc24ff1a-dcda-436d-b5c3-0bb70d426d14)
 
 ## Step 5.5: Automating instance start/setup
 
@@ -300,7 +300,7 @@ Technically, the above step won't work that the absolute best if you don't set t
 
 [Now install AWS onto your computer](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) and use essentially the same process as when you installed the video drivers, except you'll only use the same credentials. Instead, type in aws configure in your terminal and configure the CLI using the prompts there. The output can be json. 
 
-![AWS configure terminal](https://github.com/rionsears/cloudstreaming/assets/54446699/bffba7c0-04b1-4643-bd97-8c0c97adb719)
+![AWS configure terminal](https://github.com/nonsensemaker/cloudstreaming/assets/54446699/bffba7c0-04b1-4643-bd97-8c0c97adb719)
 
 Image by [TechGuru](https://github.com/keithvassallomt/parsec-aws-automation#creating-the-automation-script)
 
@@ -493,7 +493,7 @@ def lambda_handler(event, context):
 
 Then go to the "General configuration" tab and click on edit. 
 
-![General configuration tab](https://github.com/rionsears/cloudstreaming/assets/54446699/b76e69f3-6fa9-43ba-9489-d675457b0bb4)
+![General configuration tab](https://github.com/nonsensemaker/cloudstreaming/assets/54446699/b76e69f3-6fa9-43ba-9489-d675457b0bb4)
 
 Then, select your role at the bottom with the "View the xxxxxxx-role-xxxx role on the IAM console". and add the **AmazonEC2FullAccess** permission with "Add permissions" button at the top right. This will allow the function to manage your EC2 instance.
 
