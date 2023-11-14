@@ -434,10 +434,12 @@ echo "Tags added to the launched instance and storage."
 echo "Deleting cold HDD, AMI, and snapshot..."
 aws ec2 deregister-image --image-id $AMI_ID --region $REGION
 aws ec2 delete-snapshot --snapshot-id $SNAPSHOT_ID --region $REGION
-aws ec2 delete-volume --volume-id $VOLUME_ID --region $REGION
+aws ec2 delete-volume --volume-id $VOLUME_ID --region $REGION 
 ```
 
-For instance type, you'll want to put the literal name like "g5.xlarge"
+For instance type, you'll want to put the literal name like "g5.xlarge" 
+
+WARNING: If your spot request doesn't go through, it may delete your HDD, leaving you without your data. Please keep this in mind and the script is not responsible for lost data. 
 
 Now, whenever you're ready to start your server, just launch this script!
 
@@ -501,10 +503,12 @@ Now, go to EventBridge by searching for it in the console and select your region
 
 ![Connection to Moonlight example](https://user-images.githubusercontent.com/54446699/234108605-c5fdd2fc-b858-4e64-aad7-e11c6130c9bc.png)
 
-Finally, the end result is a very cost effective workstation instance on AWS, which runs a very powerful workstation GPU ready for lots of things. We've accomplished this first when we requested the best priced instances by using spot instances. Then we used this script to quickly setup the basics needed for our instance to run. Afterward, we installed the best video drivers for our use case. We moved onto making our storage cheaper and making it easier to start and setup an instance everytime we want to use it. Then finally, made it easier to access our instance when we have a dynamic IP addresses, which was done to save money. 
-
 # Pricing Overview
-Assuming ten hours of usage, you would be charged about $2.50 for the instance (us-west-2). For your storage, if it was kept the entire month, you would only play 0.015 * your storage amount. For example, 128 gigabytes totals to 0.015 * 128 which equals 1.92. This is cheaper compared to snapshot pricing kept for the entire month at $6.40. The more you store, the better the savings as well. For example, snapshot pricing for 512 gigabytes is $25.60 vs 7.68. Bandwidth pricing is pretty expensive so try to not use too much bandwidth. Download a few games every month, rather than your entire library to fit a large drive. If you do use a large amount of bandwidth, it costs 0.09 cents (although even that's not very clear) per gig. 
+Assuming ten hours of usage, you would be charged about $2.50 for the instance (us-west-2). For your storage, if it was kept the entire month, you would only play 0.015 * your storage amount. For example, 128 gigabytes totals to 0.015 * 128 which equals 1.92. This is cheaper compared to snapshot pricing kept for the entire month at $6.40. The more you store, the better the savings as well. For example, snapshot pricing for 512 gigabytes is $25.60 vs 7.68. 
+
+Bandwidth pricing is also an odd story, more than likely, you won't meet [free bandwidth limit](https://aws.amazon.com/about-aws/whats-new/2021/11/aws-price-reduction-data-transfers-internet/) of data going OUT (EC2 connecting to Sunshine for example) but they will charge you if you go over. Sometimes, your bill may have a few costs from data transferring between regions among other small costs from bandwidth. However, for data going INTO AWS, (downloading games or lots of files onto your machine) the data is free. You can download or do whatever you need in as small or large of a quantity as you need. If you didn't know either, your internet connection with AWS is usually very fast. At minimum in most cases, you're getting 1 GBPS with very low ping and symmetrical speeds. 
 
 # Optional: Faster storage
 These instances come with a NVMe drive built-in. However, it erases your data after turning it off. You can sync your EBS volume and the NVME drive together to backup the NVMe to the EBS. These drives are faster than the default GP3 volume and have lower latency but you can also modify GP3 volumes to match their speed. AWS has low speeds and not true speeds of an actual NVMe drive. The larger the instance, the faster the drive. This is completely optional, you should just use the EBS volume. 
+
+Finally, the end result is a very cost effective workstation instance on AWS, which runs a very powerful workstation GPU ready for lots of things. We've accomplished this first when we requested the best priced instances by using spot instances. Then we used this script to quickly setup the basics needed for our instance to run. Afterward, we installed the best video drivers for our use case. We moved onto making our storage cheaper and making it easier to start and setup an instance everytime we want to use it. Then finally, made it easier to access our instance when we have a dynamic IP addresses, which was done to save money. 
