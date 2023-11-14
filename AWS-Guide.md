@@ -5,9 +5,9 @@ The purpose of this guide is to:
 * Explain how to use this script on EC2.
 * Allow you to install any game or app you want, on a powerful system capable of most tasks.
 * Do it as cheaply as possible.
-* Achieve advanced gaming features like DLSS and Ray Tracing.
+* Achieve advanced features like DLSS and Ray Tracing.
 
-This guide explains how to create a cloud server on AWS. The recommended instance recommended by this script is the G4DN instance type (the Tesla T4). However, the best possible way to stream depends on your needs. For example, if you want more power, you can choose G5 instances. 
+This guide explains how to create a cloud server on AWS. The instance recommended by this script is the G4DN instance type (the Tesla T4). However, the best possible way to stream depends on your needs. For example, if you want more power, you can choose G5 instances. 
 
 You may also want to note that AWS and the NICE team created a proprietary piece of software specifically for streaming EC2 instances called NiceDCV. NiceDCV is the recommended way to stream AWS but it's not the only way. 
 
