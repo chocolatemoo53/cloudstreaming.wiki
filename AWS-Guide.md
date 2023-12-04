@@ -282,7 +282,7 @@ def lambda_handler(event, context):
 
 Now, go to the "General configuration" tab and click on edit.
 
-![General configuration tab](https://github.com/nonsensenmaker/cloudstreaming/assets/54446699/b76e69f3-6fa9-43ba-9489-d675457b0bb4)
+![General configuration tab](https://github.com/nonsensemaker/cloudstreaming/assets/54446699/b76e69f3-6fa9-43ba-9489-d675457b0bb4)
 
 First, you'll want to change the timeout to the max time which is 15 minutes. 
 
@@ -445,7 +445,7 @@ Now, whenever you're ready to start your server, just launch this script!
 
 # Step 6: Dynamic DNS
 
-Finally, the last step is to use a dynamic DNS provider if you're using Sunshine or NiceDCV. It is highly recommended to do this step due to [recent changes to IP address pricing on AWS.](https://aws.amazon.com/blogs/aws/new-aws-public-ipv4-address-charge-public-ip-insights/). This is because you'll be connecting to your instance and the IP address will change after turning off your server, causing your computer to become unpaired to the server. One way to also fix this is to use an elastic IP address but if you do decide to use an Elastic IP address, you will be charged extra when the instance is not on. This is **not** recommended as DuckDNS is a free way to fix this issue.  
+Finally, the last step is to use a dynamic DNS provider if you're using Sunshine or NiceDCV. It is highly recommended to do this step due to [recent changes to IP address pricing on AWS](https://aws.amazon.com/blogs/aws/new-aws-public-ipv4-address-charge-public-ip-insights/). This is because you'll be connecting to your instance and the IP address will change after turning off your server, causing your computer to become unpaired to the server. One way to also fix this is to use an elastic IP address but if you do decide to use an Elastic IP address, you will be charged extra when the instance is not on. This is **not** recommended as DuckDNS is a free way to fix this issue.  
 
 To fix this, go to [Duck DNS](https://www.duckdns.org/) (which also happens to be hosted on AWS) and create an account by clicking the many sign in options at the top. Once logged in, go to domains and create a new domain like below. 
 
