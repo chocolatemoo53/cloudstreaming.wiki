@@ -6,5 +6,5 @@ If you're running Windows Server and using Sunshine, initally, you cannot use co
 # Step 2: Install ViGEmBus
 Install the piece of softare called [ViGEmBus](https://github.com/nefarius/ViGEmBus/releases), the latest release is fine. 
 
-Step 3: Patch ViGEmBus
+# Step 3: Patch ViGEmBus
 [Follow the steps in this issue](https://github.com/nefarius/ViGEmBus/issues/153) to install the driver for Sunshine on Windows Server. There is a step (step 5) which will depend on what version of the driver you are trying to install. The latest version has a different random string (the one on the issue is 5215C05) so make sure to adapt step 5 with the string you get when you extract the file. 
