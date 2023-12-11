@@ -80,7 +80,7 @@ Then select "Add security group rule" and add your ports in. The image below is 
  
 ![Port example](https://user-images.githubusercontent.com/54446699/234102625-63ccc828-aa36-4b32-b1bc-df9f3409230d.png)
 
-The next thing that needs configuring is your storage amount. You can choose considerable amounts (like 1TB) but keep in mind that you still must pay for this storage. The recommended amount of storage is 256 GBs. For larger libraries, 512 GBs is still affordable. When creating this volume, please make sure to uncheck "Delete on termination" by selecting the blue "advanced" link on the top right hand corner. Below is an image highlighted of the things you need to click or configure.  
+The next thing that needs configuring is your storage amount. You can choose considerable amounts (like 1TB) but keep in mind that you still must pay for this storage. The recommended amount of storage is 256 GBs. For larger libraries, 512 GBs is still affordable. When creating this volume, please make sure to uncheck "Delete on termination" by selecting the blue "advanced" link on the top right hand corner. Below is an image highlighted of the things you need to click or configure. **You'll also want to change the volume type to GP3**. 
 
 ![Highlighted image of storage settings](https://user-images.githubusercontent.com/54446699/234103343-7defdffc-2e70-4012-9fb3-0f6b4f01e3b9.png)
 
@@ -126,9 +126,9 @@ Therefore, you should choose which you'd like install based on your usage of the
 
 ![Screenshot of access keys dashboard](https://user-images.githubusercontent.com/54446699/234092866-8e8132af-ea87-4992-8fa5-a0054d6513e3.png)
 
-This is also the **easiest** way to setup keys but the **recommended** way is to create a key specfically for S3, which this guide doesn't cover for right now. 
+You'll need these access keys later so save these somewhere safe! If you loose them, you will have to make a new set.
 
-Keep your access key safe or you will have to create another one. Then copy the text below and fill in your keys with a text editor like notepad. Keep it in the exact format it is in or it will not work!
+Open a text editor like Notepad or Word and copy the text below. Fill this in your keys from earlier. You'd have to keep this text in the exact format below or it will not work!
 
 ```
 Set-AWSCredential `
@@ -162,7 +162,7 @@ Invoke-WebRequest -Uri "https://nvidia-gaming.s3.amazonaws.com/GridSwCert-Archiv
 ```
 
 For GRID drivers:
-This process is similar to the gaming drivers, keep in mind GRID drivers also support four 4K displays, which is what this driver can be used for. 
+This process is similar to the gaming drivers, keep in mind GRID drivers also support four 4K displays with something like NiceDCV. 
 
 Open PowerShell, put in this command:
 
@@ -180,9 +180,16 @@ foreach ($Object in $Objects) {
 }
 ```
 
-Then go to your desktop and download the appropriate driver. 
+Then install the drivers by going to your desktop and selecting the Nvidia folder then installing the driver file from there.
 
-Depending on your instance type, you can optimize the power of the GPU to get the best performance. 
+Afterward, you can disable the licensing page on the control panel with this command:
+
+```
+New-Item -Path "HKLM:\SOFTWARE\NVIDIA Corporation\Global" -Name GridLicensing
+New-ItemProperty -Path "HKLM:\SOFTWARE\NVIDIA Corporation\Global\GridLicensing" -Name "NvCplDisableManageLicensePage" -PropertyType "DWord" -Value "1"
+```
+
+Depending on your instance type, you can optimize the power of the GPU to get the best performance. Using PowerShell, use either command based on what instance type you selected. 
 
 For G4 instances: 
 ```
@@ -196,11 +203,11 @@ cd "C:\Windows\System32\DriverStore\FileRepository\nvgrid*\"
 .\nvidia-smi -ac "6250,1710"
 ```
 
-The last thing is to install NiceDCV. It may sound weird but your display won't work, as it won't find an output device, according to Sunshine. You don't actually have to use NiceDCV but it will fix the display problem for Sunshine and even Parsec. 
-
 You can now logout of RDP and connect to your instance through whatever way you chosen. 
 
-Finally, turn HAGs on for Sunshine. Normally this is not needed but Sunshine will mention when running that the feature is off, so it's better to turn it on. 
+If you see a black screen, you may not have a proper display for Parsec or Sunshine to attach to. The script attempts to fix this but if it doesn't work, you can install NiceDCV simply for the display adapter, although you might have to use an older version. 
+
+Sunshine wants HAGs to be so it's better to turn it on in Windows Settings. 
 
 ![HAGs setting on](https://github.com/nonsensemaker/cloudstreaming/assets/54446699/14b798b7-888f-48fa-b613-b6b24eea05a5)
 
@@ -208,12 +215,12 @@ Finally, turn HAGs on for Sunshine. Normally this is not needed but Sunshine wil
 
 The AWS Docs linked above have much more information if needed. Otherwise, this is all you need to get video drivers working. 
 
-You can now turn off your instance by shutting down within Windows. 
+You can now turn off your instance by shutting down within Windows. Make sure to check if your storage is still there in the AWS dashboard. 
 
 # Step 5: Making storage cheaper
 Plan to only use your server temporarily (like a couple days before never using it again)? You may not need these next steps! For everyone else, this saves considerable amounts of money! Please consider setting this up. 
 
-Initially, this section contained a Lambda function by TechGuru, which simply snapshotted your storage because it was cheaper than keeping a volume on AWS active. The problem is, snapshots, are still quite expensive. There is a better option. The solution is to use a "cold hard drive" which is extremely cheap and a different Lambda function created just for this guide. The cold HDD is really slow though, so you cannot store games or other things without it feeling miserable but you can still fix this. 
+Initially, this section contained a Lambda function by TechGuru, which simply snapshotted your storage because it was cheaper than keeping a volume on AWS active. The problem is, snapshots, are still quite expensive. There is a better option. The solution is to use a "cold hard drive" which is extremely cheap and a different Lambda function created just for this guide. The cold HDD is really slow though, so you cannot store games or other things without it feeling miserable but you can still use them for their cost benefits. 
 
 The process/idea is this: first, you install your stuff onto regular GP3 EBS storage. Average storage, pretty good for most games or other activities. Afterward, you turn off your instance and the script will convert the GP3 storage into a snapshot. Instead of just keeping a snapshot though, it takes your snapshot and then converts it into a hard drive. Then deletes the snapshot. According to AWS, ["You incur charges based on the size of your snapshot and the length of time that you keep the snapshot."](https://repost.aws/knowledge-center/ebs-snapshot-billing) therefore, the cost should be relatively low since we aren't keeping the snapshot for long at all. 
 
@@ -308,7 +315,6 @@ This part depends on your computer, if you're using Windows, you can use this sc
 For **Windows**
 
 ```
-# Define variables
 $INSTANCE_NAME = 'yourinstancename'
 $TARGET_INSTANCE_TYPE = 'yourinstancetype'  # You'll want to put the literal name like "g5.xlarge" 
 $SECURITY_GROUP_ID = 'sg-xxxxxxxxxxxxxx'  # Specify the desired security group ID
