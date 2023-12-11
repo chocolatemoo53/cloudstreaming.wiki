@@ -1,6 +1,6 @@
-This script is made by an individual and is provided as-is, with no guarantee of updates. The project is licensed under the MIT license. This page is an overview of the script and provides in-depth information on how to use it. It assumes you understand the project based on it's README. Contributors should make sure the tutorial and information they write is as easy to understand as possible, so that as many people can understand it. This script is meant for people who don't understand much about the cloud (or even computers) and it also allows you to reverse any step. Nothing in this script is permanent. If you need help reversing a step you don't want, make an issue on GitHub.  
-
 This script was also forked from acceleration3's "cloudgamestream" to create it, so the most thanks goes to the original creator. 
+
+This script is made by an individual and is provided as-is, with no guarantee of updates. The project is licensed under the MIT license. This page is an overview of the script and provides in-depth information on how to use it. It assumes you understand the project based on it's README. Contributors should make sure the tutorial and information they write is as easy to understand as possible, so that as many people can understand it. This script is meant for people who don't understand much about the cloud (or even computers) and it also allows you to reverse any step. Nothing in this script is permanent. If you need help reversing a step you don't want, make an issue on GitHub.  
 
 # Why create a cloud computer?
 Keep in mind, this script was made for other uses than gaming. Your use case always changes based on what you need. Sometimes, you may only need a workstation and only need access to it for a couple of hours each week. This may be because you are travelling and your computer is at home, doesn't have the equipment you need, or your home internet may be too slow to stream your personal computer. Cloud computers provide easy access to powerful computers, for a wide range of people, and in some cases, are affordable for long term use. This script is open and allows anybody, even someone in a commercial setting, to setup a cloud machine. Due to the script's flexibility, it can be ran on multiple cloud computers and automated to save time.
@@ -16,7 +16,7 @@ Once you've connected successfully to your server, copy-paste the code below int
 
 ```
 [Net.ServicePointManager]::SecurityProtocol = "tls12, tls11, tls" 
-$DownloadScript = "https://github.com/rionsears/cloudstreaming/archive/refs/heads/main.zip"  
+$DownloadScript = "https://github.com/nonsensemaker/cloudstreaming/archive/refs/heads/main.zip"  
 $ArchivePath = "$ENV:UserProfile\Downloads\cloudstreaming"  
 (New-Object System.Net.WebClient).DownloadFile($DownloadScript, "$ArchivePath.zip")  
 Expand-Archive "$ArchivePath.zip" -DestinationPath $ArchivePath -Force
@@ -66,12 +66,12 @@ Sometimes, in Windows Server, audio drivers don't start up automatically. So, oc
 
 This simply gives more time for services created by the script to timeout. Which can be important depending on the scenario. 
 
-After applying fixes, the first prompt is your password. It doesn't have to be auto-generated, it's just common for cloud providers to auto-generate the password for you. This is stored as a secured value to PowerShell and then passed onto the registry. Auto-login is set up since some applications will not start up with the computer unless you are logged in. So, if you use Sunshine or another streaming technology, it may not even work when you attempt to connect. 
+After applying fixes, the first prompt is your password. It doesn't have to be auto-generated, it's just common for cloud providers to auto-generate the password for you. This is stored as a secured value to PowerShell and then passed onto the registry. Auto-login is set up since some applications will not start up with the computer unless you are logged in. In the case with something like Sunshine, the computer needs to be logged in to make a connection. 
 
-The next prompt is your time zone, you can leave it blank and is only for convenience. However, it may be useful for you depending on your usage. 
+The next prompt is your time zone, you can leave it blank and is only for convenience. It may be useful to set depending on your preference. 
 
 # Overview of step three
-This step gives you the option to download (mostly closed sourced) software from their official sources. This step just makes things easier to get set up on your cloud computer. Since this script is also for gaming, there are a few game clients. Everything will install silently and be setup just like if you did it yourself! Why have it? It's only because most people want to quickly go through the process of setting up their cloud computers. The script helps to get rid of going to all the links you would normally go through on a new computer. 
+This step gives you the option to download (mostly closed sourced) software from their official sources. This step just makes things easier to get set up on your cloud computer. Since this script is also for gaming, there are a few game clients. Everything will install silently and be setup just like if you did it yourself! Why have it? It's only because most people want to quickly go through the process of setting up their cloud computers. The script helps to get rid of going to all the links you might normally go to on a new computer. 
 
 # Contribute your code
 Like many projects on GitHub, you can contribute your code to this project. Here's the proper steps to do so:
