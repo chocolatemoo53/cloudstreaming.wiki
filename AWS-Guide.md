@@ -14,7 +14,6 @@ You may also want to note that AWS and the NICE team created a proprietary piece
 First, you'll need an AWS account; it is free to register and you do not need to select a paid support plan: https://console.aws.amazon.com/
 
 # Step 1: Request a limit increase
-
 AWS like many cloud providers rely on you contacting them and asking for a limit increase. This is something only you can do. To do so, open the "Service Quotas" dashboard by searching for it. 
 
 ![Screenshot showing service quotas in search](https://user-images.githubusercontent.com/54446699/234097321-dc5b60cf-f8fc-49f6-8ce5-ccee9834a6b4.png)
@@ -28,7 +27,6 @@ Inside here, search for "G" and then select "All G and VT Spot Instance Requests
 AWS may close your support case but don't worry, just reopen the case and specify your reasoning for wanting the limit increase. When you reopen it, you may mention reasons like using it for a workstation. Make sure to mention what region! 
 
 # Step 2: Creating a Windows Server instance
-
 Once your request has been fufilled, go to the EC2 dashboard. Make sure the region you want is selected. 
 
 The region you want **can** be different from what you're close to. For example, Northern California (us-west-1) has spot instances but nearby Oregon has spot instances which are not only cheaper but also have G5 instances. You'll want to evaluate the best option for you by going to [the spot instance pricing page on AWS](https://aws.amazon.com/ec2/spot/pricing/).
@@ -39,7 +37,7 @@ Under name and tag, click "Add additonal tags" then type in the name of your ins
 
 ![Demonstration of proper tagging](https://user-images.githubusercontent.com/54446699/234099422-f268b842-fa95-4051-ae1f-59d66bfd9037.png)
 
-Under image, select Windows. Keep in mind, this not Windows 10, instead Windows Server, which does not work with Game Pass games or the Microsoft store. You can import Windows 10 into EC2 but most people don't need to. 
+Under image, select Windows. Keep in mind, this not Windows 10, instead Windows Server, which does not work with Game Pass games or the Microsoft Store. You can import Windows 10 into EC2 but most people don't need to. 
 
 Then you'll want to select the "G4DN.xlarge" instance type.
 
@@ -98,8 +96,7 @@ When you are ready and verified everything, click "launch instance" to start pro
 
 ![RDP client](https://i.ibb.co/RjHXSgt/image.png)
 
-Not using Windows? There are other options for other OSes. 
-[Remote Desktop app from the App Store](https://apps.apple.com/us/app/microsoft-remote-desktop/id1295203466?mt=12) from Microsoft (for Mac) or Remmina (for Linux)
+Not using Windows? There are other options for other OSes. For example, there is the [Remote Desktop app from the App Store](https://apps.apple.com/us/app/microsoft-remote-desktop/id1295203466?mt=12) from Microsoft (for Mac) or Remmina (for Linux)
 
 You can install Remmina by going to your terminal and typing...
 `sudo apt install remmina`
@@ -121,7 +118,6 @@ CD $ArchivePath\cloudstreaming-main | powershell.exe .\welcome.ps1
 **If you're using NiceDCV, you don't need to setup automatic login.**
 
 # Step 4: Video drivers
-
 With AWS, you can skip using the Parsec tool to install drivers. As AWS says "[GRID] drivers are certified to provide optimal performance for professional visualization applications that render content such as 3D models or high-resolution videos. You can configure GRID drivers to support two modes. Quadro Virtual Workstations provide access to four 4K displays per GPU. GRID vApps provide RDSH App hosting capabilities." and "[Gaming] drivers contain optimizations for gaming and are updated frequently to provide performance enhancements. They support a single 4K display per GPU."
 
 [Source: AWS Docs](https://docs.aws.amazon.com/AWSEC2/latest/WindowsGuide/install-nvidia-driver.html)
@@ -215,10 +211,13 @@ The AWS Docs linked above have much more information if needed. Otherwise, this 
 You can now turn off your instance by shutting down within Windows. 
 
 # Step 5: Making storage cheaper
+Plan to only use your server temporarily (like a couple days before never using it again)? You may not need these next steps! For everyone else, this saves considerable amounts of money! Please consider setting this up. 
 
-Plan to only use your server temporarily? You may not need these next steps! However, this saves considerable amounts of money, especially for long term usage. Please consider setting this up. 
+Initially, this section contained a Lambda function by TechGuru, which simply snapshotted your storage because it was cheaper than keeping a volume on AWS active. The problem is, snapshots, are still quite expensive. There is a better option. The solution is to use a "cold hard drive" which is extremely cheap and a different Lambda function created just for this guide. The cold HDD is really slow though, so you cannot store games or other things without it feeling miserable but you can still fix this. 
 
-Initially, this section contained a Lambda function to snapshot your EBS storage. However, snapshots, are still quite expensive. The solution is to use a cold hard drive and a different Lambda function. The process is this: first, you install your stuff onto regular GP3 EBS storage. Afterward, you turn off your instance and the script will convert the GP3 storage into a snapshot and then converts it into a hard drive. Deleting the snapshot, which was only temporary. According to AWS, "you are billed for how large the snapshot is and how long you keep the snapshot." so since we aren't keeping the snapshot, the cost should be relatively low. 
+The process/idea is this: first, you install your stuff onto regular GP3 EBS storage. Average storage, pretty good for most games or other activities. Afterward, you turn off your instance and the script will convert the GP3 storage into a snapshot. Instead of just keeping a snapshot though, it takes your snapshot and then converts it into a hard drive. Then deletes the snapshot. According to AWS, ["You incur charges based on the size of your snapshot and the length of time that you keep the snapshot."](https://repost.aws/knowledge-center/ebs-snapshot-billing) therefore, the cost should be relatively low since we aren't keeping the snapshot for long at all. 
+
+You might ask why you need a snapshot to do this process. The reason why it creates a temporary snapshot is because your GP3 volume cannot be natively transferred to a different volume type. The snapshot is there to take a point in time "picture" of your data which can then be transferred over to a different volume type. The snapshot is just a handler of data, you can just delete it and the data is stored onto a different drive for whenever you need it again. 
 
 First, create a Lambda function to convert the GP3 storage into a cold HDD whenever the instance is terminated. 
 
@@ -311,7 +310,7 @@ For **Windows**
 ```
 # Define variables
 $INSTANCE_NAME = 'yourinstancename'
-$TARGET_INSTANCE_TYPE = 'yourinstancetype'  # Specify the desired instance type
+$TARGET_INSTANCE_TYPE = 'yourinstancetype'  # You'll want to put the literal name like "g5.xlarge" 
 $SECURITY_GROUP_ID = 'sg-xxxxxxxxxxxxxx'  # Specify the desired security group ID
 $REGION = 'yourinstanceregion'  # Specify your AWS region
 
@@ -375,7 +374,7 @@ For **Linux/MacOS**
 #!/bin/bash
 
 INSTANCE_NAME='yourinstancename'
-TARGET_INSTANCE_TYPE='yourinstancetype'  # Specify the desired instance type
+TARGET_INSTANCE_TYPE='yourinstancetype' # You'll want to put the literal name like "g5.xlarge" 
 SECURITY_GROUP_ID='sg-xxxxxxxxxxxxxx'  # Specify the desired security group ID
 REGION='yourinstanceregion'  # Specify your AWS region
 
@@ -437,15 +436,12 @@ aws ec2 delete-snapshot --snapshot-id $SNAPSHOT_ID --region $REGION
 aws ec2 delete-volume --volume-id $VOLUME_ID --region $REGION 
 ```
 
-For instance type, you'll want to put the literal name like "g5.xlarge" 
+WARNING: If your spot request doesn't go through, it may delete your HDD, leaving you without your data. Please keep this in mind and the script is not responsible for lost data. Make sure to take a backup of any important data to an external service before shutting off. 
 
-WARNING: If your spot request doesn't go through, it may delete your HDD, leaving you without your data. Please keep this in mind and the script is not responsible for lost data. 
-
-Now, whenever you're ready to start your server, just launch this script!
+Now, whenever you're ready to start your server, just launch this script on your computer. 
 
 # Step 6: Dynamic DNS
-
-Finally, the last step is to use a dynamic DNS provider if you're using Sunshine or NiceDCV. It is highly recommended to do this step due to [recent changes to IP address pricing on AWS](https://aws.amazon.com/blogs/aws/new-aws-public-ipv4-address-charge-public-ip-insights/). This is because you'll be connecting to your instance and the IP address will change after turning off your server, causing your computer to become unpaired to the server. One way to also fix this is to use an elastic IP address but if you do decide to use an Elastic IP address, you will be charged extra when the instance is not on. This is **not** recommended as DuckDNS is a free way to fix this issue.  
+Finally, the last step is to use a dynamic DNS provider if you're using Sunshine or NiceDCV. It is highly recommended to do this step due to [recent changes to IP address pricing on AWS](https://aws.amazon.com/blogs/aws/new-aws-public-ipv4-address-charge-public-ip-insights/). You should do this step because you'll be connecting to your instance and the IP address will change after turning off your server, causing your computer to become unpaired to the server. One way to also fix this is to use an elastic IP address but if you do decide to use an Elastic IP address, you will be charged extra when the instance is not on. This is **not** recommended as DuckDNS is a free way to fix this issue.  
 
 To fix this, go to [Duck DNS](https://www.duckdns.org/) (which also happens to be hosted on AWS) and create an account by clicking the many sign in options at the top. Once logged in, go to domains and create a new domain like below. 
 
@@ -504,11 +500,21 @@ Now, go to EventBridge by searching for it in the console and select your region
 ![Connection to Moonlight example](https://user-images.githubusercontent.com/54446699/234108605-c5fdd2fc-b858-4e64-aad7-e11c6130c9bc.png)
 
 # Pricing Overview
-This overview is assuming some costs are overruled by the AWS free tier (beyond just the 12 months). The first cost is the instance. If you used it for ten hours, you would be charged about $2.50 for a G4DN instance (us-west-2). For your storage, if it was kept the entire month, you would only play 0.015 * your storage amount. For example, 128 gigabytes totals to 0.015 * 128 which equals 1.92. This is cheaper compared to snapshot pricing kept for the entire month at $6.40. The more you store, the better the savings as well. For example, snapshot pricing for 512 gigabytes is $25.60 vs $7.68 for storing a cold HDD. 
+This overview is assuming some costs are overruled by the AWS free tier (beyond just the 12 months). The first cost is the instance. If you used it for ten hours, you would be charged about $2.50 for a G4DN.xlarge instance (us-west-2). For your storage, if it was kept the entire month, you would only play 0.015 * your storage amount. For example, 128 gigabytes totals to 0.015 * 128 which equals 1.92. This is cheaper compared to snapshot pricing kept for the entire month at $6.40. The more you store, the better the savings as well. For example, snapshot pricing for 512 gigabytes is $25.60 vs $7.68 for storing a cold HDD. 
 
 Bandwidth pricing is also pretty expensive. More than likely, you won't meet [free bandwidth limit](https://aws.amazon.com/about-aws/whats-new/2021/11/aws-price-reduction-data-transfers-internet/) of data going OUT (EC2 connecting to Sunshine for example) but they will charge you if you go over. Sometimes, your bill may have a few costs from data transferring between regions among other small costs from bandwidth. However, for data going INTO AWS, (downloading games or lots of files onto your machine) the data is free. You can download or do whatever you need in as small or large of a quantity as you need. Also, if you didn't know, your internet connection with AWS is usually very fast. At minimum in most cases, you're getting 1 GBPS with very low ping and symmetrical speeds. 
 
-# Optional: Faster storage
-These instances come with a NVMe drive built-in. However, it erases your data after turning it off. You can sync your EBS volume and the NVME drive together using software like rclone to backup the NVMe to the EBS. These drives are decently faster, especially on the larger instance sizes, than the default GP3 volume and have lower latency but you can also modify GP3 volumes to be faster so there isn't too much of a benefit to doing this. This is completely optional, you should just use the EBS volume. Especially since it limits your storage to whatever amount the instance has.
+## Comparison of pricing and power to other services
+Shadow and Paperspace are similar services with similar premises. The cheapest plan ([Boost, as seen here](https://shadow.tech/shadowpc/offers)) on Shadow costs $30/month, if you choose the gaming plans. According to Shadow, it has a GTX 1080 (usually just an equivalent like P5000), eight vCores, 12 gigabytes of RAM, a 512 gig SSD by default with option for an HDD for more money plus a normal Windows 10 install with key and a 1 gig network connection.
 
+The equivalent to this for AWS is the G4dn.2xlarge, in us-west-2, the cost is $0.4436/hour. This is a mix between cheap and powerful for spot instances, while being simiar to Shadow. The RAM on this instance is 32 gigs, about double from Shadow. The GPU is somewhat more powerful compared to the 1080. The CPU has the same core count. The networking is pretty similar in speeds. Even if you do have the option to use a HDD on your AWS instance, there would be no need to. The biggest difference is storage. 512 gigs is included, much better compared to the original amount which used to be on offer. However, even on AWS, the same 512 gigs is still a pretty cheap option. Shadow does make it pretty easy to upgrade your storage and the rate is cheap but it seems your storage is increaseable via using a HDD, it's not increasing SSD storage. Feel free to edit the wiki if this is wrong. 
+
+Overall, the saving grace of a service like Shadow is just the infinite time you can use it and normal Windows 10 Home installs. This is import because some people may use their cloud computers for a long time and some may want the Microsoft Store, but AWS is still more powerful. Thus, making AWS a good alternative. 
+
+Paperspace, the next option, is pretty similar to AWS itself. The biggest factor here though is the cost. To elaborate, you can get 2 TBs of storage, but expect to [pay $120/month](https://docs.paperspace.com/core/storage/block-storage#block-storage-pricing) while on AWS, the same amount of storage is $30/month. If you want a RTX4000, (a really great and cost effective GPU option on Paperspace), it's about .56 cents/hour which does not include IP addresses. Paperspace may offer free networking but at the cost of also paying for a static IP address as long as the instance exists, even while it's off. You'd have to find some way to use the instance with DuckDNS as well. It is still a good option however, you can get a lot of power from Paperspace, plus they offer a student discount but it's still expensive when compared to AWS. 
+
+# Optional: Potentially faster storage
+These instances come with a NVMe drive built-in. The catch is, it erases your data after turning it off. To solve this, you can sync your EBS volume and the NVME drive together using software like rclone to backup the NVMe to the EBS. These drives are decently faster, especially on the larger instance sizes, than the default GP3 volume and have lower latency but you can also modify GP3 volumes to be faster. Doing this step can be complex for some and is completely optional, you should just use your EBS volume. Especially since it limits your storage to whatever amount the instance comes with. 
+
+# Enjoy your instance!
 Finally, the end result is a very cost effective workstation instance on AWS, which runs a very powerful workstation GPU ready for lots of things. We've accomplished this first when we requested the best priced instances by using spot instances. Then we used this script to quickly setup the basics needed for our instance to run and view a low latency picture from our machine. Afterward, we installed the best video drivers for our use case. We moved onto making our storage cheaper and making it easier to start and setup an instance everytime we want to use it. Then we finally made it easier to access our instance when we have a dynamic IP addresses, which was done to save more money. 
