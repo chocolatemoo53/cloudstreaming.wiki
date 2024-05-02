@@ -3,7 +3,7 @@ If you're running Windows Server and using Sunshine, initially, you cannot use c
 # Step 1: Download the default controller drivers
 [Download the Xbox 360 controller drivers from archive.org](http://web.archive.org/web/20200425215425/http://download.microsoft.com/download/6/9/4/69446ACF-E625-4CCF-8F56-58B589934CD3/Xbox360_64Eng.exe). This is a baseline driver for Windows Server to interpret controller inputs. It's a file from Microsoft themselves hosted on archive.org since it has been removed. 
 
-# Step 1.5 (Optional)
+# Step 1.5: Disable Xbox Controller Status Popup (Optional)
 When you press the home/guide button your controller, there is a small popup which says the status of the connected controller. You can disable this as the guide button may used for other purposes, like on Steam Big Picture mode. To remove it, simply go into task manager, turn off the XboxStat task, usually located at the bottom of task manager, by right clicking and then clicking end task. Afterward, go to C:\Program Files\Microsoft Xbox 360 Accessories\ then delete the same program from the folder. Now, this popup will disappear. 
 
 # Step 2: Download ViGEmBus
