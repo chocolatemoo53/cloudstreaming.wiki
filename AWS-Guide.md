@@ -47,7 +47,7 @@ The region you want **can** be different from what you're close to. For example,
 
 Then click the orange "Launch instances" button on the top right of the screen. You'll then brought to the launch an instance screen. 
 
-Under name and tag, click "Add additonal tags" then type in the name of your instance, and select "Volumes" under "Resource types" which will name the instance whatever you put there. 
+Under name and tag, click "Add additional tags" then type in the name of your instance, and select "Volumes" under "Resource types" which will name the instance whatever you put there. 
 
 ![Demonstration of proper tagging](https://user-images.githubusercontent.com/54446699/234099422-f268b842-fa95-4051-ae1f-59d66bfd9037.png)
 
@@ -118,7 +118,7 @@ You can install Remmina by going to your terminal and typing...
 Finally, you're now in your GPU accelerated instance. 
 
 # Step 3: Using this script
-Click the start menu inside your server and click the PowerShell button on the start menu. Then copy-paste this code into the PowerShell command prompt. Please skip using Parsec to install video drivers, as that is the next step. 
+Click the start menu inside your server and click the PowerShell button on the start menu. Then copy-paste this code into the PowerShell command prompt.
 
 ```
 [Net.ServicePointManager]::SecurityProtocol = "tls12, tls11, tls" 
@@ -135,93 +135,7 @@ AWS and the NICE team created a proprietary piece of software specifically for s
 
 If you're using Sunshine or Parsec, saying yes to the headless display/monitor is recommended.
 
-# Step 4: Video drivers
-With AWS, you can skip using the Parsec tool to install drivers. You will choose which you'd like install based on your usage of the machine. As AWS says "[GRID] drivers are certified to provide optimal performance for professional visualization applications that render content such as 3D models or high-resolution videos. You can configure GRID drivers to support two modes. Quadro Virtual Workstations provide access to four 4K displays per GPU. GRID vApps provide RDSH App hosting capabilities." and "[Gaming] drivers contain optimizations for gaming and are updated frequently to provide performance enhancements. They support a single 4K display per GPU."
-
-[Source: AWS Docs](https://docs.aws.amazon.com/AWSEC2/latest/WindowsGuide/install-nvidia-driver.html)
-
-To get the driver you want, first, go to the IAM management console, then security credentials and create an access key. 
-
-![Screenshot of access keys dashboard](https://user-images.githubusercontent.com/54446699/234092866-8e8132af-ea87-4992-8fa5-a0054d6513e3.png)
-
-You'll need these access keys later so save these somewhere safe! If you loose them, you will have to make a new set.
-
-Open a text editor like Notepad or Word and copy the text below. Fill this in your keys from earlier. You'd have to keep this text in the exact format below or it will not work!
-
-```
-Set-AWSCredential `
-                 -AccessKey ACCESSKEY `
-                 -SecretKey SECRETKEY `
-                 -StoreAs default
-```
-
-Then go into your instance, open PowerShell as an admin and paste it in. Hit enter. This will grant access to S3 for PowerShell, which is used in the next step to grab drivers. In order to download them, just copy the command below into PowerShell and follow the instructions for how to install them. You only need one of these drivers.
-
-For gaming drivers:
-```
-$Bucket = "nvidia-gaming"
-$KeyPrefix = "windows/latest"
-$LocalPath = "$home\Desktop\NVIDIA"
-$Objects = Get-S3Object -BucketName $Bucket -KeyPrefix $KeyPrefix -Region us-east-1
-foreach ($Object in $Objects) {
-    $LocalFileName = $Object.Key
-    if ($LocalFileName -ne '' -and $Object.Size -ne 0) {
-        $LocalFilePath = Join-Path $LocalPath $LocalFileName
-        Copy-S3Object -BucketName $Bucket -Key $Object.Key -LocalFile $LocalFilePath -Region us-east-1
-    }
-}
-```
-
-Then install the drivers by going to your desktop and selecting the Nvidia folder then installing the driver file from there. Then go back to PowerShell again to run a command to register that driver. 
-
-```
-New-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\nvlddmkm\Global" -Name "vGamingMarketplace" -PropertyType "DWord" -Value "2"
-Invoke-WebRequest -Uri "https://nvidia-gaming.s3.amazonaws.com/GridSwCert-Archive/GridSwCertWindows_2021_10_2.cert" -OutFile "$Env:PUBLIC\Documents\GridSwCert.txt"
-```
-
-For GRID drivers:
-This process is similar to the gaming drivers, keep in mind GRID drivers also support four 4K displays with something like NiceDCV. 
-
-Open PowerShell, put in this command:
-
-```
-$Bucket = "ec2-windows-nvidia-drivers"
-$KeyPrefix = "latest"
-$LocalPath = "$home\Desktop\NVIDIA"
-$Objects = Get-S3Object -BucketName $Bucket -KeyPrefix $KeyPrefix -Region us-east-1
-foreach ($Object in $Objects) {
-    $LocalFileName = $Object.Key
-    if ($LocalFileName -ne '' -and $Object.Size -ne 0) {
-        $LocalFilePath = Join-Path $LocalPath $LocalFileName
-        Copy-S3Object -BucketName $Bucket -Key $Object.Key -LocalFile $LocalFilePath -Region us-east-1
-    }
-}
-```
-
-Then install the drivers by going to your desktop and selecting the Nvidia folder then installing the driver file from there.
-
-Afterward, you can disable the licensing page on the control panel with this command:
-
-```
-New-Item -Path "HKLM:\SOFTWARE\NVIDIA Corporation\Global" -Name GridLicensing
-New-ItemProperty -Path "HKLM:\SOFTWARE\NVIDIA Corporation\Global\GridLicensing" -Name "NvCplDisableManageLicensePage" -PropertyType "DWord" -Value "1"
-```
-
-Depending on your instance type, you can optimize the power of the GPU to get the best performance. Using PowerShell, use either command based on what instance type you selected. 
-
-For G4 instances: 
-```
-cd "C:\Windows\System32\DriverStore\FileRepository\nvgrid*\"
-.\nvidia-smi -ac "5001,1590"
-```
-
-For G5 instances: 
-```
-cd "C:\Windows\System32\DriverStore\FileRepository\nvgrid*\"
-.\nvidia-smi -ac "6250,1710"
-```
-
-Finally, if you're a Sunshine user, turn HAGs on using Windows settings under Graphics Settings in Display. 
+If you're a Sunshine user only, turn HAGs on using Windows settings under Graphics Settings in Display. 
 
 ![HAGs setting on](https://github.com/chocolatemoo53/cloudstreaming/assets/54446699/14b798b7-888f-48fa-b613-b6b24eea05a5)
 
@@ -235,7 +149,7 @@ The AWS Docs linked above have more information if needed. Otherwise, this is al
 
 You can now turn off your instance by shutting down within Windows. Make sure to check if your storage is still there in the AWS dashboard. 
 
-# Step 5: Making storage cheaper
+# Step 4: Making storage cheaper
 Plan to only use your server temporarily (like a couple days before never using it again)? You may not need these next steps. For everyone else, this saves considerable amounts of money! Please consider setting this up. 
 
 Initially, this section contained a Lambda function by TechGuru, which simply took a snapshot of your storage because it was cheaper than keeping a volume on AWS active. The problem is, snapshots, are still quite expensive. There is a better option. The solution is to use a "cold hard drive" which is extremely cheap and a different Lambda function created just for this guide. The cold HDD is really slow though, so you cannot store games or other things without it feeling miserable but you can still use them for their cost benefits. 
@@ -244,7 +158,9 @@ The process/idea is this: first, you install your stuff onto regular GP3 EBS sto
 
 You might ask why you need a snapshot to do this process. The reason why it creates a temporary snapshot is because your GP3 volume cannot be natively transferred to a different volume type. The snapshot is there to take a point in time "picture" of your data which can then be transferred over to a different volume type. The snapshot is just a handler of data, you can just delete it and the data is stored onto a different drive for whenever you need it again. 
 
-First, create a Lambda function to convert the GP3 storage into a cold HDD whenever the instance is terminated. 
+First, search for Lambda in the AWS console and click the create function button. 
+
+Select Python and then put this into the lambda_function.py box. You may have to scroll to see this. 
 
 ```
 import boto3
@@ -318,7 +234,9 @@ Now, you need to "test" it, which will do the actual process the script is meant
 
 ![Lambda logs](https://github.com/chocolatemoo53/cloudstreaming/assets/54446699/cc24ff1a-dcda-436d-b5c3-0bb70d426d14)
 
-## Step 5.5: Automating instance start/setup
+It may fail at first after waiting a while. This is because there is not enough time for the function to fully create a snapshot. However, snapshots will finish much faster after the initial snapshot. Be careful after installing games or other tasks which require large files as these things may make the Lambda function time out. 
+
+## Step 4.5: Automating instance start/setup
 
 Technically, the above step won't work that the absolute best if you don't set this up, but it is still optional if you're not looking to run a script on your local computer to make the instance startup easier. AKA not going directly to AWS to start up your instance. 
 
@@ -464,7 +382,7 @@ WARNING: If your spot request doesn't go through, it may delete your HDD, leavin
 
 Now, whenever you're ready to start your server, just launch this script on your computer. 
 
-# Step 6: Dynamic DNS
+# Step 5: Dynamic DNS
 If you're using Sunshine or NiceDCV, it is highly recommended to do this step due to [recent changes to IP address pricing on AWS](https://aws.amazon.com/blogs/aws/new-aws-public-ipv4-address-charge-public-ip-insights/) and to fix the problem where your computer will become unpaired with the instance when it turns back on. One way to also fix this is to use an elastic IP address. However, you will be charged extra when the instance is not on. This is **not** recommended as Duck DNS is a free way to fix this issue.  
 
 To fix this, go to [Duck DNS](https://www.duckdns.org/) (which also happens to be hosted on AWS) and create an account by clicking the many sign in options at the top. Once logged in, go to domains and create a new domain like below. 
