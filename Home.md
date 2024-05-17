@@ -29,9 +29,7 @@ Thank you goes to Parsec for creating that command. It was modified to download 
 The beginning of the script, also known as step one, is located inside the "steps" folder. Step one is not very complicated, it uses some basic code to download then install a file from the internet. All files come from their official source. There are no buckets for files managed by anyone who works on the project. 
 
 ## Video driver prompt
-This prompt asks you if you would like to download GPU drivers. If you choose to, the script will download the Parsec GPU updater. Although the GPU updater is under no license, the drivers come from various sources. As previously mentioned, this updater script is [only compatible with certain server GPUs](https://github.com/parsec-cloud/Cloud-GPU-Updater#supported-gpus).
-
-If you're using AWS, you do not need to download video drivers, please see the guide on how to do so. 
+This prompt allows you install GPU drivers on either AWS or GCP instances. AWS does a normal install as detailed in the AWS documentation while GCP uses an installation script provided by Google Cloud themselves. 
 
 ## Audio driver prompt
 This prompt asks you if you'd like to download audio drivers. If you decide to, the script will download donation-ware named VB-CABLE Virtual Audio Device, or VB-CABLE for short. At the time of writing, it is the only audio driver to work fully with each streaming technology. An exception to this is NiceDCV, as it provides high quality surround drivers for use with the program. 
@@ -46,7 +44,7 @@ Here is a table comparing each program:
 | Supported devices | Desktop (Windows, MacOS (ARM, X86_x64) Linux) | Desktop (Windows (ARM, X86_64), MacOS (ARM, X86_64), Linux (ARM, X86_64), gaming consoles, RPI, Android, IOS, streaming boxes, Steam Link, FireOS tablets etc | Desktop (Windows, Mac, Linux), Android |
 | Supported clouds | AWS, costs money for others | Any | Any |
 | Supported resolution | 4k, multiple monitors | 4k, unsure about multiple monitors | 4k, pay for multiple monitors |
-| Controller support | Supported with Windows client | May not work on Windows Server | May not work with Windows Server |
+| Controller support | Supported with Windows client | Requires a patch | Requires a patch |
 | Price | Free with AWS, costs on other clouds | Free and open source | Free but can pay for more features |
 | Support | From AWS | Community support | Unsure |
 | Documentation | Documentation provided | Documentation provided | Support site with info |
