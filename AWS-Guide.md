@@ -17,13 +17,13 @@ On the topic of bandwidth pricing, you may never meet the [free bandwidth limit 
 ## Comparison of pricing and power to other services
 The most direct comparison you can make with AWS is alternative cloud providers like Shadow and Paperspace. Shadow's ([Boost, as seen here](https://shadow.tech/shadowpc/offers)) costs $30/month. According to Shadow, it has a GTX 1080 (usually just an equivalent like P5000), eight vCores, 12 gigabytes of RAM, a 512 gig SSD by default with option for an HDD for more money plus a normal Windows 10 install with key and a 1 gig network connection. 
 
-The equivalent to this for AWS is the G4dn.2xlarge, in us-west-2, the cost is $0.4436/hour. This is a mix between cheap and powerful for spot instances, while being similar to Shadow. The RAM on this instance is 32 gigs, about double from Shadow. The GPU is somewhat more powerful compared to the 1080. The CPU has the same core count. The networking is pretty similar in speeds. Even if you do have the option to use a HDD on your AWS instance, there would be no need to. The biggest difference is storage. 512 gigs is included, much better compared to the original amount which used to be on offer. However, even on AWS, the same 512 gigs is still a pretty cheap option. Shadow does make it pretty easy to upgrade your storage and the rate is cheap but it seems the increase in storage is from a HDD, it's not increasing your SSD storage. Feel free to edit the wiki if this is wrong. They do have cheaper plan for $10 less but the RAM is limited to 6 gigs. 
+The equivalent to this for AWS is the G4dn.2xlarge, in us-west-2, the cost is $0.4436/hour as a spot instance. This is a mix between cheap and powerful for spot instances, while being similar to Shadow. The RAM on this instance is 32 gigs, double from Shadow. The GPU is somewhat more powerful compared to the 1080. The CPU has the same core count. The networking is pretty similar in speeds. Even if you do have the option to use a HDD on your AWS instance, there would be no need to. Making the biggest difference/benefit be storage and time. 512 gigs is included. When using AWS, that amount of storage can be expensive. 
 
-Overall, the saving grace of a service like Shadow is just the infinite time you can use it and normal Windows 10 Home installs. This is important because some people may use their cloud computers for a long time and some may want the Microsoft Store, but AWS is still more powerful. Thus, making AWS a good alternative. You may evaluate whether you need more time for less power, or more power for less time. 
+Overall, the saving grace of a service like Shadow is just the infinite time you can use it and normal Windows 10 Home installs. This is important because some people may use their cloud computers for a long time and some may want the Microsoft Store but AWS is still more powerful at times. Thus, making AWS a good alternative to save money. You may evaluate whether you need more time for less power, or more power for less time. 
 
-Paperspace, the next option, is pretty similar to AWS itself. The biggest factor here though is the cost. To elaborate, you can get 2 TBs of storage, but expect to [pay $120/month](https://docs.digitalocean.com/products/paperspace/machines/details/pricing/#paperspace-storage) while on AWS, the same amount of storage is $30/month (when using this script). If you want a RTX4000, (a really great and cost effective GPU option on Paperspace), it's about .56 cents/hour which does not include IP addresses. Paperspace may offer free networking but at the cost of also paying for a static IP address as long as the instance exists, even while it's off. You'd have to find some way to use the instance with DuckDNS as well. It is still a good option however, you can get a lot of power from Paperspace, plus they offer a student discount but it's still expensive when compared using this guide/AWS infrastructure. 
+Paperspace, the next option, is pretty similar to AWS itself. The biggest factor here though is the cost. To elaborate, you can get 2 TBs of storage, but expect to [pay $120/month](https://docs.digitalocean.com/products/paperspace/machines/details/pricing/#paperspace-storage) while on AWS, the same amount of storage is technically $30/month (when using this script). If you want an RTX4000, (a really great and cost effective GPU option on Paperspace), it's about .56 cents/hour which does not include IP addresses. This is a large difference when compared to AWS which can go as low as .23 cents/hour. Paperspace may offer free bandwidth but it is at the cost of also paying for a static IP address as long as the instance exists, even while it's off. You can mitigate this using Tailscale. However, not everyone can use a VPN. Paperspace is still a good choice however, you can get a lot of power from Paperspace, plus they offer a student discount. It's simplified for most people, so you might have an easier time using Paperspace. 
 
-If you're not looking to roll your own server, you can choose a prebuilt service for cloud gaming. Options like GeForce Now, Xbox Cloud Gaming, and Amazon Luna are available. Xbox Cloud Gaming requires a subscription to Game Pass Ultimate, priced at $16.99/month, while GeForce Now starts at $9.99/month. These are cheap prices but both services have limitations, such as restricted game libraries and platform compatibility issues. For example, some games on GeForce Now only support Steam or Epic copies, excluding those from platforms like GOG. Additionally, indie games, certain mods, custom textures, and PC multiplayer may not be fully supported. Amazon Luna, priced at $9.99/month, offers a smooth experience seemingly on AWS, but its game library is also limited. It may not seem like it after reading that but exploring these options may be a better experience then rolling out your own server. It depends on you. 
+If you're not looking to roll your own server, you can choose a prebuilt service for cloud gaming. Options like GeForce Now, Xbox Cloud Gaming, and Amazon Luna are available. Xbox Cloud Gaming requires a subscription to Game Pass Ultimate, priced at $19.99/month, while GeForce Now starts at $9.99/month. These are cheap prices but both services have limitations, such as restricted game libraries and platform compatibility issues. For example, some games on GeForce Now only support Steam or Epic copies, excluding those from using their copies of titles which are sourced from platforms like GOG. Additionally, indie games, certain mods, custom textures, and PC multiplayer may not be fully supported depending on the title. Amazon Luna, priced at $9.99/month, offers a smooth experience seemingly right on the same AWS infrastructure but its game library is also limited. It may not seem like it after reading about some of the downsides but due to the cost of these services and ease of access exploring these options may be a better experience then rolling out your own server. It depends on you. 
 
 Let's get started. [First, get an AWS account.](https://console.aws.amazon.com/). It is free to register and you do not need to select a paid support plan. Once you give billing info, you'll be into an account ready to begin step 1. 
 
@@ -41,9 +41,11 @@ Inside here, search for "G" and then select "All G and VT Spot Instance Requests
 AWS may close your support case but don't worry, just reopen the case and specify your reasoning for wanting the limit increase. When you reopen it, you may mention reasons like using it for a workstation. Make sure to mention what region! 
 
 # Step 2: Creating a Windows Server instance
-Once your request has been fufilled, go to the EC2 dashboard. Make sure the region you want is selected. 
+There are two main Workstation instance types you'll be interacting with namely: G5 and G4DN instances. G4DN include a pretty capable but dated GPU called the Tesla T4 running on the Turing architecture. G5 instances include a beefier 2nd gen AMD server CPU, use custom NVIDIA A10G Tensor Core GPUs and are more modern. AWS claims it to be a GTX 30 series card equivalent. For most, the difference in choice comes to availability and pricing.  
 
-The region you want **can** be different from what you're close to. For example, Northern California (us-west-1) has spot instances but nearby Oregon has spot instances which are not only cheaper but also have G5 instances. You'll want to evaluate the best option for you by going to [the spot instance pricing page on AWS](https://aws.amazon.com/ec2/spot/pricing/).
+The region you want **can** be different from what you're close to. For example, Northern California (us-west-1) has spot instances but nearby Oregon has spot instances which are not only cheaper but even include more the powerful G5 instances. You'll want to evaluate the best option for you by going to [the spot instance pricing page on AWS](https://aws.amazon.com/ec2/spot/pricing/).
+
+Once you've decided on what instance you want to launch, login to your AWS dashboard after receiving a confirmation email and talking to AWS support. Then search for EC2 which will bring you to the EC2 dashboard. 
 
 Then click the orange "Launch instances" button on the top right of the screen. You'll then brought to the launch an instance screen. 
 
@@ -51,9 +53,9 @@ Under name and tag, click "Add additional tags" then type in the name of your in
 
 ![Demonstration of proper tagging](https://user-images.githubusercontent.com/54446699/234099422-f268b842-fa95-4051-ae1f-59d66bfd9037.png)
 
-Under image, select Windows. Keep in mind, this not Windows 10, instead Windows Server, which does not work with Game Pass games or the Microsoft Store. You can import Windows 10 into EC2 but most people don't need to. 
+Under image, select Windows. Keep in mind, this not Windows 10, instead Windows Server, which does not work with Game Pass games or the Microsoft Store. You can import Windows 10 into EC2 but most people don't need to and it costs extra. 
 
-The instance recommended by this script is the G4DN instance type (the Tesla T4). However, the best possible way to stream depends on your needs. For example, if you want more power, you can choose G5 instances. 
+The instance recommended by this script is the G4DN instance type (the Tesla T4). 
 
 ![Image showing GD4N selected](https://user-images.githubusercontent.com/54446699/234100701-4abbc76d-d303-4f51-ba49-3d66a264c64a.png)
 
@@ -61,7 +63,9 @@ Underneath key pair (login), create a new key pair, this is used for getting the
  
 ![Key pair screen](https://user-images.githubusercontent.com/54446699/234100218-a19a79df-76f1-42d4-8ae3-3ebbbcf9bc48.png)
 
-Next, you need to set up your security group (like a firewall). This depends on what application you plan to use to stream. As mentioned before, NiceDCV is officially supported and created by AWS. It is very similar to Parsec and like Parsec, it can only stream the desktop. It can also stream your desktop to a web browser. Every instance on AWS has a license as well. 
+Before you continue, check out the main wiki page which explains some of the key differences between streaming technologies. 
+
+Once you have your preferred choice, you need to set up your security group (this is like a firewall). This depends on what application you plan to use to stream. If you want the way AWS recommends and a simplified setup on this step, try NiceDCV. 
 
 The ports for Sunshine are:
 
@@ -94,11 +98,11 @@ Then select "Add security group rule" and add your ports in. The image below is 
  
 ![Port example](https://user-images.githubusercontent.com/54446699/234102625-63ccc828-aa36-4b32-b1bc-df9f3409230d.png)
 
-The next thing that needs configuring is your storage amount. You can choose considerable amounts (like 1TB) but keep in mind that you still must pay for this storage. The recommended amount of storage is 256 GBs. For larger libraries, 512 GBs is still affordable. When creating this volume, please make sure to uncheck "Delete on termination" by selecting the blue "advanced" link on the top right hand corner. Below is an image highlighted of the things you need to click or configure. **You'll also want to change the volume type to GP3**. 
+The next thing that needs configuring is your storage amount. You can choose considerable amounts (like 1TB) but keep in mind that you still must pay for this storage. The recommended amount of storage is 256 GBs. For larger libraries, 512 GBs is still affordable. When creating this volume, please make sure to uncheck "Delete on termination" by selecting the blue "advanced" link on the top right hand corner. Below is an image highlighted of the things you need to click or configure. **You'll also want to change the volume type to GP3 for performance**. 
 
 ![Highlighted image of storage settings](https://user-images.githubusercontent.com/54446699/234103343-7defdffc-2e70-4012-9fb3-0f6b4f01e3b9.png)
 
-Finally under "Advanced details" which you need to click to get open, check the box to turn on spot instances. 
+Finally under "Advanced details" which you need to click to get open, select the radial to turn on spot instances. 
 
 ![Request spot instances checked](https://user-images.githubusercontent.com/54446699/234109996-e90d969c-46f8-42f1-ae22-8c16c6ff1b9f.png)
 
@@ -131,9 +135,9 @@ CD $ArchivePath\cloudstreaming-main | powershell.exe .\welcome.ps1
 
 Some important notes when going through the script:
 
-AWS and the NICE team created a proprietary piece of software specifically for streaming EC2 instances called NiceDCV. NiceDCV is the recommended way to stream AWS but it's not the only way. If you're using NiceDCV, you do not need to setup automatic login when it asks. Additionally, with NiceDCV, you can connect to any account on the server and use its credentials when connecting to your instance. Not just the administrator account.
+Use the automatic login with Sunshine and Parsec. Avoid with NiceDCV.
 
-If you're using Sunshine or Parsec, saying yes to the headless display/monitor is recommended.
+If you're using Sunshine, saying yes to the headless display/monitor is recommended or maybe required.
 
 If you're a Sunshine user only, turn HAGs on using Windows settings under Graphics Settings in Display. 
 
@@ -141,13 +145,15 @@ If you're a Sunshine user only, turn HAGs on using Windows settings under Graphi
 
 [Picture Source](https://obsproject.com/wiki/How-to-disable-Windows-10-Hardware-GPU-Scheduler)
 
-Now you can test your chosen stream tech. Simply logout of RDP and connect to your instance through whatever way you chosen. If it's through Sunshine, you can open the Sunshine dashboard at localhost:47990. Then go to Moonlight and connect to your IP address (at least for now), then on the Sunshine dashboard, select the PIN tab and input the PIN seen on Moonlight. Restart the server and connect to desktop. If you see a black screen when connecting, that means there needs to be a display set up. This is why you need to set up the headless display option. If you see your screen but cannot interact with it, it's most likely because the display is set like a secondary monitor. Simply press Windows Key and P or Command and P then use the UP arrow once or DOWN arrow twice and hit enter. At some point, your display will become usable. 
+Now you can test your chosen stream tech. Simply logout of RDP and connect to your instance through whatever way you chosen. 
+
+If it's through Sunshine, you can open the Sunshine dashboard at https://localhost:47990. Then go to Moonlight and connect to your IP address (at least for now), then on the Sunshine dashboard, select the PIN tab and input the PIN seen on Moonlight. Restart the server and connect to desktop. If you see a black screen when connecting, that means there needs to be a display set up. This is why you need to set up the headless display option. If you see your screen but cannot interact with it, it's most likely because the display is set like a secondary monitor. Simply press Windows Key and P or Command and P then use the UP arrow once or DOWN arrow twice and hit enter. At some point, your display will become usable. If not, something is wrong with your setup.
 
 If you're using NiceDCV, simply copy the IP address, [download the NiceDCV client](https://download.nice-dcv.com/latest.html), then paste it into the address field. Grab your credentials from earlier and login to the Admin account. That's all you need for NiceDCV. 
 
-The AWS Docs linked above have more information if needed. Otherwise, this is all you need to get video drivers working. 
+Parsec is very simple, just login on your device, login on your server and it works. 
 
-You can now turn off your instance by shutting down within Windows. Make sure to check if your storage is still there in the AWS dashboard. 
+You can now turn off your instance by shutting down within Windows. Make sure to check if your storage is still there in the AWS dashboard after a couple minutes otherwise, your data will be gone. 
 
 # Step 4: Making storage cheaper
 Plan to only use your server temporarily (like a couple days before never using it again)? You may not need these next steps. For everyone else, this saves considerable amounts of money! Please consider setting this up. 
@@ -382,10 +388,10 @@ WARNING: If your spot request doesn't go through, it may delete your HDD, leavin
 
 Now, whenever you're ready to start your server, just launch this script on your computer. 
 
-# Step 5: Dynamic DNS
-If you're using Sunshine or NiceDCV, it is highly recommended to do this step due to [recent changes to IP address pricing on AWS](https://aws.amazon.com/blogs/aws/new-aws-public-ipv4-address-charge-public-ip-insights/) and to fix the problem where your computer will become unpaired with the instance when it turns back on. One way to also fix this is to use an elastic IP address. However, you will be charged extra when the instance is not on. This is **not** recommended as Duck DNS is a free way to fix this issue.  
+# Step 5: Tailscale or Dynamic DNS
+Tailscale is a VPN service which will fix the issue which causes your local computer to become unpaired with NiceDCV or Sunshine. Tailscale is easy to setup and is included in step 3 as the first option. Using Tailscale has a quite a few benefits and allows Apple devices which are not MacOS based to connect to your server. It even allows you to use no IP address at all as you can make a connection with just a word. It is recommended you use Tailscale instead, even if there are some latency issues.
 
-To fix this, go to [Duck DNS](https://www.duckdns.org/) (which also happens to be hosted on AWS) and create an account by clicking the many sign in options at the top. Once logged in, go to domains and create a new domain like below. 
+A drawback however is latency, for some, it will increase latency too much. You also may not be allowed to use a VPN in all circumstances. In that case, just use [Duck DNS](https://www.duckdns.org/) (which also happens to be hosted on AWS) and create an account by clicking the many sign in options at the top. Once logged in, go to domains and create a new domain like below. 
 
 ![Duck DNS new domain](https://user-images.githubusercontent.com/54446699/234106793-6204bb9b-cf07-43a6-a5e5-2e70b75ce752.png)
 
