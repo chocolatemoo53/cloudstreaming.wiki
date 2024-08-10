@@ -1,12 +1,16 @@
+This page is an overview of the script and provides in-depth information on what it is. 
+
 This script was forked from acceleration3's "cloudgamestream" so the most thanks goes to the original creator. 
 
-This script is made by an individual and is provided as-is, with no guarantee of updates. The project is licensed under the MIT license. This page is an overview of the script and provides in-depth information on how to use it. It assumes you understand the project based on it's README. Contributors should make sure the tutorial and information they write is as easy to understand as possible, so that as many people can understand it. This script is meant to easy and automated, you don't need to understand the cloud or computers to get how to setup something. 
+This script is maintained by an individual and any potential contributors and therefore provided as-is, with no guarantee of updates or stability. However it is open source and used frequently. The project is licensed under the MIT license.
+
+Most information provided by the wiki is easy to understand but can be complex. The goal is to be clear or at least easy to follow/replicate. 
 
 # Why create a cloud computer?
-Some people want to cloud game but they can't due to their area or due to high latency. Some can only afford to spend a monthly fee to get access to their games. Getting an Amazon Luna subscription for example is very similar to just turning on a computer/server somewhere and streaming the desktop, some people prefer to roll their own for more control, better software support or even better privacy. Cloud computers also tend to be very powerful. The use case for a cloud computer is varied. 
+Some people want to cloud game but they can't due to their area or due to high latency from other services. Some can only afford to spend a monthly fee to get access to their games, even if that monthly fee adds up. Getting an Amazon Luna subscription for example is very similar to just turning on a computer/server somewhere and streaming the desktop so some people prefer to roll their own for more control, better software support or even better privacy. Cloud computers also tend to be very powerful. The use case for a cloud computer is varied. 
 
 # Security
-Security is of the utmost importance. Please report any security flaws you find as an issue. If possible, provide why this is an error or security flaw, and how to fix it, to better help contributors. All files that are downloaded are from official sources. For example, f something is hosted on an non-secure file server using only http, that's just the way it was provided to the public and contributors cannot change this fact if it's the official source of said file. When making the issue, solutions or alternatives can be provided if applicable for that scenario. If you are worried about third-parties accessing your cloud computer, review the code and make sure you only download what you know is safe. You can also change network security settings/firewall/security groups to only allow access to the needed ports and restricting connections only to the IP address(es)/traversal methods you explicitly provide. This process changes based on the cloud provider. You can also use a VPN which communicates via NAT traversal or some similar technology to provide private access only to you without public facing ports and addresses. This script only modifies the Windows firewall and most cloud providers do offer a public facing security settings panel which allows you to change ports and their sources. 
+Security is of the utmost importance. Please report any security flaws you find as an issue. If possible, provide why this is an error or security flaw, and how to fix it, to better help contributors. All files that are downloaded are from official sources. For example, if something is hosted on a file server using only http, that's just the way it was provided to the public and contributors cannot change this fact if it's the official source of said file. When making the issue, solutions or alternatives can be provided if applicable for that scenario. If you are worried about third-parties accessing your cloud computer, review the code and make sure you only download what you know is safe. You can also change network security settings/firewall/security groups to only allow access to the needed ports and restricting connections only to the IP address(es)/traversal methods you explicitly provide. This process changes based on the cloud provider. You can also use a VPN which communicates via NAT traversal or some similar technology to provide private access only to you without public facing ports and addresses. This script only modifies the Windows firewall and most cloud providers do offer a public facing security settings panel which allows you to change ports and their sources. 
 
 # Getting started
 Anything running in the cloud and Windows Server will be fine. It could run on Windows 10 but you'd probably have no reason to use the script. 
@@ -40,19 +44,23 @@ Here is a table comparing each program:
 
 | Feature | NiceDCV | Sunshine | Parsec |
 |---|---|---|---|
-| Supported devices | Desktop (Windows, MacOS (ARM, X86_x64) Linux) | Desktop (Windows (ARM, X86_64), MacOS (ARM, X86_64), Linux (ARM, X86_64), gaming consoles, RPI, Android, IOS, streaming boxes, Steam Link, FireOS tablets etc | Desktop (Windows, Mac, Linux), Android |
-| Supported clouds | AWS, costs money for others | Any | Any |
+| Supported devices | Desktop (Windows, MacOS (ARM, X86_x64) Linux) | Desktop (Windows (ARM, X86_64), MacOS (ARM, X86_64), Linux (ARM, X86_64), gaming consoles, RPI, Android, IOS, streaming boxes, Steam Link, FireOS tablets etc | Desktop (Windows, Mac, Debian), Android |
+| Supported clouds | AWS, paid on others | Any | Any |
 | Supported resolution | 4k, multiple monitors | 4k, unsure about multiple monitors | 4k, pay for multiple monitors |
-| Controller support | Supported with Windows client | Requires a patch | Requires a patch |
-| Price | Free with AWS, costs on other clouds | Free and open source | Free but can pay for more features |
-| Support | From AWS | Community support | Unsure |
+| Controller support | Supported with Windows client | Requires a patch | May need a patch |
+| Price | Free with AWS, paid on others | Free and open source | Free but option to pay for features |
+| Support | AWS | Community support | Only for paid |
 | Documentation | Documentation provided | Documentation provided | Support site with info |
 
 # Overview of step two
-Step two is a important step, it gets the computer to act closer to Windows 10. This can be seen with a simple command which fixes needing to provide a reason to shutdown the server, it will just shut down when you ask. It may seem minor but the installed features and minor commands will go a long way to making it feel closer to normal Windows 10. 
+Step two is a important step, it gets the computer to act closer to Windows 10. This can be seen with a something like the simple command which fixes the default feature requiring the user to provide a reason to shutdown the server, instead shutting down when you ask. It may seem minor but the installed features and minor commands will go a long way to making it feel closer to normal Windows 10. 
+
+This step can be skipped if the user prefers. 
 
 # Overview of step three
-This step gives you the option to download (mostly closed sourced) software from their official sources. This step just makes things easier to get set up on your cloud computer. Since this script is also for gaming, there are a few game clients. Everything will install silently and be setup just like if you did it yourself! Why have it? It's only because most people want to quickly go through the process of setting up their cloud computers. The script helps to get rid of going to all the links you might normally go to on a new computer. 
+This step gives you the option to download (mostly closed sourced) software from their official sources. This step just makes things easier to get set up on your cloud computer. Since this script is also for gaming, there are a few game clients. Everything will install silently and be setup just like if you did it yourself! Why have it? It's only because most people want to quickly go through the process of setting up their cloud computers. The script helps to get rid of manually going to all the links you might normally go to on a new computer. 
+
+This step can be skipped if the user prefers. 
 
 # Contribute your code
 Like many projects on GitHub, you can contribute your code to this project. Here's the proper steps to do so:
@@ -60,3 +68,5 @@ Like many projects on GitHub, you can contribute your code to this project. Here
 1. Fork the script 
 2. Write your code
 3. Send a pull request and get approved
+
+Contributors should make sure tutorials and/or information written as in-depth as possible, so that as many people can understand it.
