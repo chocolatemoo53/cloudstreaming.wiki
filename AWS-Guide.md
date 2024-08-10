@@ -63,9 +63,9 @@ Underneath key pair (login), create a new key pair, this is used for getting the
  
 ![Key pair screen](https://user-images.githubusercontent.com/54446699/234100218-a19a79df-76f1-42d4-8ae3-3ebbbcf9bc48.png)
 
-Before you continue, check out the main wiki page which explains some of the key differences between streaming technologies. 
+Before you continue, check out the main wiki page which explains some of the key differences between streaming technologies. If you want the way AWS recommends and a simple setup for this section, try NiceDCV. 
 
-Once you have your preferred choice, you need to set up your security group (this is like a firewall). This depends on what application you plan to use to stream. If you want the way AWS recommends and a simplified setup on this step, try NiceDCV. 
+Once you have your preferred choice, you need to set up your security group (this is like a firewall). The ports you need open depend on what application you plan to use to stream.
 
 The ports for Sunshine are:
 
@@ -135,11 +135,11 @@ CD $ArchivePath\cloudstreaming-main | powershell.exe .\welcome.ps1
 
 Some important notes when going through the script:
 
-Use the automatic login with Sunshine and Parsec. Avoid with NiceDCV.
+* Use the automatic login with Sunshine and Parsec. Avoid with NiceDCV.
 
-If you're using Sunshine, saying yes to the headless display/monitor is recommended or maybe required.
+* If you're using Sunshine, saying yes to the headless display/monitor is required.
 
-If you're a Sunshine user only, turn HAGs on using Windows settings under Graphics Settings in Display. 
+* If you're a Sunshine user only, turn HAGs on using Windows settings under Graphics Settings in Display. 
 
 ![HAGs setting on](https://github.com/chocolatemoo53/cloudstreaming/assets/54446699/14b798b7-888f-48fa-b613-b6b24eea05a5)
 
@@ -147,22 +147,22 @@ If you're a Sunshine user only, turn HAGs on using Windows settings under Graphi
 
 Now you can test your chosen stream tech. Simply logout of RDP and connect to your instance through whatever way you chosen. 
 
-If it's through Sunshine, you can open the Sunshine dashboard at https://localhost:47990. Then go to Moonlight and connect to your IP address (at least for now), then on the Sunshine dashboard, select the PIN tab and input the PIN seen on Moonlight. Restart the server and connect to desktop. If you see a black screen when connecting or your desktop but cannot interact with it, it's most likely because the display is set like a secondary monitor. Simply press Windows Key and P or Command and P then use the UP arrow once or DOWN arrow twice and hit enter. At some point, your display will become usable. If not, something is wrong with your setup. Make sure that capture system keys in Moonlight's settings have been enabled. 
+If it's through Sunshine, you can open the Sunshine dashboard at https://localhost:47990. Then go to Moonlight and connect to your IP address (at least for now), then on the Sunshine dashboard, select the PIN tab and input the PIN seen on your Moonlight device. Restart the server and connect to desktop. 
+
+For both Parsec and Sunshine, if you see only a black screen when connecting or your desktop but cannot interact with it, make sure that capture system keys in Moonlight's settings have been enabled and simply press Windows Key and P or Command and P then use the UP arrow once or DOWN arrow twice then hit enter. At some point, your display will become usable. If not, something is wrong with your setup. 
 
 If you're using NiceDCV, simply copy the IP address, [download the NiceDCV client](https://download.nice-dcv.com/latest.html), then paste it into the address field. Grab your credentials from earlier and login to the Admin account. That's all you need for NiceDCV. 
 
-Parsec is very simple, just login on your device, login on your server and it works. 
-
-You can now turn off your instance by shutting down within Windows. Make sure to check if your storage is still there in the AWS dashboard after a couple minutes otherwise, your data will be gone. 
+You can now turn off your instance by shutting down within Windows. Make sure to check if your storage is still there in the AWS dashboard after a couple minutes otherwise, your data will be gone. Do not install your applications or games yet until you have passed or decided to skip the next step. 
 
 # Step 4: Making storage cheaper
 Plan to only use your server temporarily (like a couple days before never using it again)? You may not need these next steps. For everyone else, this saves considerable amounts of money! Please consider setting this up. 
 
 Initially, this section contained a Lambda function by TechGuru, which simply took a snapshot of your storage because it was cheaper than keeping a volume on AWS active. The problem is, snapshots, are still quite expensive. There is a better option. The solution is to use a "cold hard drive" which is extremely cheap and a different Lambda function created just for this guide. The cold HDD is really slow though, so you cannot store games or other things without it feeling miserable but you can still use them for their cost benefits. 
 
-Technically just using snapshots for this is perfectly fine as the cost of incremental snapshots/ones after the first should be cheaper. However, if you decide not to use the snapshot for a couple months, it is safe to assume you'd be charged a large amount to keep it for that month even though you didn't use it. This is to minimize the cost of storage when it's unused completely. 
+Technically just using snapshots for this is perfectly fine as the cost of incremental snapshots/ones after the first should be cheaper. However, if you decide not to use the snapshot for a couple months, it is safe to assume you'd be charged a large amount to keep it for that month even though you didn't use it. This process is done to minimize the cost of storage when it's unused completely. 
 
-The process/idea is this: first, you install your stuff onto regular GP3 EBS storage. Average storage, pretty good for most games or other activities. Afterward, you turn off your instance and the script will convert the GP3 storage into a snapshot. Instead of just keeping a snapshot though, it takes your snapshot and then converts it into a hard drive. Then deletes the snapshot. According to AWS, ["You incur charges based on the size of your snapshot and the length of time that you keep the snapshot."](https://repost.aws/knowledge-center/ebs-snapshot-billing) therefore, the cost should be relatively low since we aren't keeping the snapshot for long at all. 
+The idea is this: first, you install your stuff onto regular GP3 EBS storage. Average storage, pretty good for most games or other activities. Afterward, you turn off your instance and the script will convert the GP3 storage into a snapshot. Instead of just keeping a snapshot though, it takes your snapshot and then converts it into a hard drive. Then deletes the snapshot. According to AWS, ["You incur charges based on the size of your snapshot and the length of time that you keep the snapshot."](https://repost.aws/knowledge-center/ebs-snapshot-billing) therefore, the cost should be relatively low since we aren't keeping the snapshot for long at all. 
 
 You might ask why you need a snapshot to do this process. The reason why it creates a temporary snapshot is because your GP3 volume cannot be natively transferred to a different volume type. The snapshot is there to take a point in time "picture" of your data which can then be transferred over to a different volume type. The snapshot is just a handler of data, you can just delete it and the data is stored onto a different drive for whenever you need it again. 
 
@@ -248,7 +248,7 @@ It may fail at first after waiting a while. This is because there is not enough 
 
 Technically, the above step won't work that the absolute best if you don't set this up, but it is still optional if you're not looking to run a script on your local computer to make the instance startup easier. AKA not going directly to AWS to start up your instance. 
 
-[Now install AWS onto your computer](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) and use essentially the same process as when you installed the video drivers, except you'll only use the same credentials. Instead, type in aws configure in your terminal and configure the CLI using the prompts there. The output can be json. 
+To begin, [install AWS onto your personal computer](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) and then type `aws configure` in your computers terminal which is PowerShell for Windows by default and for MacOS or Linux, that would be through your Terminal application. There is also the Windows Terminal app from the Microsoft Store which works too. It will prompt for the credentials which you used for video drivers earlier (the root keys). Set the output to json and the region to your Workstation's region. 
 
 ![AWS configure terminal](https://github.com/chocolatemoo53/cloudstreaming/assets/54446699/bffba7c0-04b1-4643-bd97-8c0c97adb719)
 
@@ -259,63 +259,82 @@ This part depends on your computer, if you're using Windows, you can use this sc
 For **Windows**
 
 ```
-$INSTANCE_NAME = 'yourinstancename'
-$TARGET_INSTANCE_TYPE = 'yourinstancetype'  # You'll want to put the literal name like "g5.xlarge" 
-$SECURITY_GROUP_ID = 'sg-xxxxxxxxxxxxxx'  # Specify the desired security group ID
-$REGION = 'yourinstanceregion'  # Specify your AWS region
+# Define parameters
+$InstanceName = 'yourinstancename'
+$TargetInstanceType = 'g4dn.xlarge'  # Specify the desired instance type
+$SecurityGroupId = 'sg-xxxxxxxxxxxxxx'  # Specify the desired security group ID
+$Region = 'yourinstanceregion'  # Specify your AWS region
 
 # Get the volume ID for the instance
-$VOLUME_ID = (aws ec2 describe-volumes --filters "Name=tag:Name,Values=$INSTANCE_NAME" `
+$VolumeId = aws ec2 describe-volumes --filters "Name=tag:Name,Values=$InstanceName" `
     "Name=status,Values=available" "Name=volume-type,Values=sc1" `
-    --query "Volumes[0].VolumeId" --output text --region $REGION)
+    --query "Volumes[0].VolumeId" --output text --region $Region
 
-if (-not $VOLUME_ID -or $VOLUME_ID -eq "None") {
-    Write-Output "Error: Unable to retrieve valid volume ID for the specified instance name."
+if (-not $VolumeId -or $VolumeId -eq "None") {
+    Write-Error "Error: Unable to retrieve valid volume ID for the specified instance name."
     exit 1
 }
 
 # Create a snapshot of the volume
-$SNAPSHOT_ID = (aws ec2 create-snapshot --volume-id $VOLUME_ID --description "Snapshot for AMI" `
-    --query "SnapshotId" --output text --region $REGION)
+$SnapshotId = aws ec2 create-snapshot --volume-id $VolumeId --description "Snapshot for AMI" `
+    --query "SnapshotId" --output text --region $Region
 
 # Wait for the snapshot to be completed
-aws ec2 wait snapshot-completed --snapshot-ids $SNAPSHOT_ID --region $REGION
+Write-Host "Waiting for snapshot $SnapshotId to complete..."
+do {
+    Start-Sleep -Seconds 10
+    $SnapshotStatus = aws ec2 describe-snapshots --snapshot-ids $SnapshotId --query "Snapshots[0].State" --output text --region $Region
+} while ($SnapshotStatus -ne 'completed')
 
 # Register an AMI from the snapshot
-$AMI_ID = (aws ec2 register-image --block-device-mappings "[{\"DeviceName\":\"/dev/sda1\",\"Ebs\":{\"SnapshotId\":\"$SNAPSHOT_ID\",\"VolumeType\":\"gp3\",\"DeleteOnTermination\":false}}]" `
-    --name "AMI for $INSTANCE_NAME" --description "AMI created from cold HDD snapshot" `
-    --architecture x86_64 --root-device-name "/dev/sda1" --query "ImageId" --output text --region $REGION)
+$AMIId = aws ec2 register-image --block-device-mappings '[{"DeviceName":"/dev/sda1","Ebs":{"SnapshotId":"'$SnapshotId'","VolumeType":"gp3","DeleteOnTermination":false}}]' `
+    --name "AMI for $InstanceName" --description "AMI created from cold HDD snapshot" `
+    --architecture x86_64 --root-device-name "/dev/sda1" --query "ImageId" --output text --region $Region
 
-Write-Output "AMI $AMI_ID registered from snapshot $SNAPSHOT_ID"
+Write-Host "AMI $AMIId registered from snapshot $SnapshotId"
 
 # Request a Spot instance with specified parameters
-$REQUEST_ID = (aws ec2 request-spot-instances --instance-count 1 --type "one-time" `
-    --launch-specification "{\"ImageId\":\"$AMI_ID\",\"InstanceType\":\"$TARGET_INSTANCE_TYPE\",\"SecurityGroupIds\":[\"$SECURITY_GROUP_ID\"]}" `
-    --query "SpotInstanceRequests[0].SpotInstanceRequestId" --output text --region $REGION)
+$RequestId = aws ec2 request-spot-instances --instance-count 1 --type "one-time" `
+    --launch-specification "{\"ImageId\":\"$AMIId\",\"InstanceType\":\"$TargetInstanceType\",\"SecurityGroupIds\":[\"$SecurityGroupId\"]}" `
+    --query "SpotInstanceRequests[0].SpotInstanceRequestId" --output text --region $Region
 
-Write-Output "Spot instance requested with ID: $REQUEST_ID"
+Write-Host "Spot instance requested with ID: $RequestId"
 
 # Wait for the Spot instance request to be fulfilled
-aws ec2 wait spot-instance-request-fulfilled --spot-instance-request-ids $REQUEST_ID --region $REGION
+Write-Host "Waiting for Spot instance request $RequestId to be fulfilled..."
+do {
+    Start-Sleep -Seconds 10
+    $SpotRequestStatus = aws ec2 describe-spot-instance-requests --spot-instance-request-ids $RequestId --query "SpotInstanceRequests[0].Status.Code" --output text --region $Region
+} while ($SpotRequestStatus -ne 'fulfilled')
 
 # Get the Spot instance ID
-$INSTANCE_ID = (aws ec2 describe-spot-instance-requests --spot-instance-request-ids $REQUEST_ID `
-    --query "SpotInstanceRequests[0].InstanceId" --output text --region $REGION)
+$InstanceId = aws ec2 describe-spot-instance-requests --spot-instance-request-ids $RequestId --query "SpotInstanceRequests[0].InstanceId" --output text --region $Region
 
-Write-Output "Spot instance $INSTANCE_ID launched from AMI $AMI_ID with instance type $TARGET_INSTANCE_TYPE, gp3 volume, and security group $SECURITY_GROUP_ID"
+if (-not $InstanceId -or $InstanceId -eq "None") {
+    Write-Error "Error: Unable to get spot instance ID, it may not have provisioned. Try again later."
+    Write-Host "Deleting AMI and snapshot..."
+    aws ec2 deregister-image --image-id $AMIId --region $Region
+    aws ec2 delete-snapshot --snapshot-id $SnapshotId --region $Region
+    exit 1
+}
+
+Write-Host "Spot instance $InstanceId launched from AMI $AMIId with instance type $TargetInstanceType, gp3 volume, and security group $SecurityGroupId"
 
 # Tagging the launched instance with the specified name tag
-aws ec2 create-tags --resources $INSTANCE_ID --tags Key=Name,Value=$INSTANCE_NAME --region $REGION
+aws ec2 create-tags --resources $InstanceId --tags Key=Name,Value=$InstanceName --region $Region
+
+# Get GP3 volume
+$GP3VolumeId = aws ec2 describe-volumes --filters "Name=volume-type,Values=gp3" --query "Volumes[0].VolumeId" --output text --region $Region
 
 # Tagging the storage with the specified name tag
-aws ec2 create-tags --resources $GP3VOLUME_ID --tags Key=Name,Value=$INSTANCE_NAME --region $REGION
+aws ec2 create-tags --resources $GP3VolumeId --tags Key=Name,Value=$InstanceName --region $Region
 
-Write-Output "Tags added to the launched instance and storage."
+Write-Host "Tags added to the launched instance and storage."
 
-Write-Output "Deleting cold HDD, AMI, and snapshot..."
-aws ec2 deregister-image --image-id $AMI_ID --region $REGION
-aws ec2 delete-snapshot --snapshot-id $SNAPSHOT_ID --region $REGION
-aws ec2 delete-volume --volume-id $VOLUME_ID --region $REGION
+Write-Host "Deleting cold HDD, AMI, and snapshot..."
+aws ec2 deregister-image --image-id $AMIId --region $Region
+aws ec2 delete-snapshot --snapshot-id $SnapshotId --region $Region
+aws ec2 delete-volume --volume-id $VolumeId --region $Region
 ```
 
 For **Linux/MacOS**
@@ -324,7 +343,7 @@ For **Linux/MacOS**
 #!/bin/bash
 
 INSTANCE_NAME='yourinstancename'
-TARGET_INSTANCE_TYPE='yourinstancetype' # You'll want to put the literal name like "g5.xlarge" 
+TARGET_INSTANCE_TYPE='g4dn.xlarge' # You'll want to put the literal name like "g5.xlarge" 
 SECURITY_GROUP_ID='sg-xxxxxxxxxxxxxx'  # Specify the desired security group ID
 REGION='yourinstanceregion'  # Specify your AWS region
 
@@ -367,6 +386,14 @@ aws ec2 wait spot-instance-request-fulfilled --spot-instance-request-ids $REQUES
 INSTANCE_ID=$(aws ec2 describe-spot-instance-requests --spot-instance-request-ids $REQUEST_ID \
     --query "SpotInstanceRequests[0].InstanceId" --output text --region $REGION)
 
+if [ -z "$INSTANCE_ID" ] || [ "$INSTANCE_ID" == "None" ]; then
+    echo "Error: Unable to get spot instance ID, it may not have provisioned. Try again later."
+    echo "Deleting AMI and snapshot..."
+    aws ec2 deregister-image --image-id $AMI_ID --region $REGION
+    aws ec2 delete-snapshot --snapshot-id $SNAPSHOT_ID --region $REGION
+    exit 1
+fi
+
 echo "Spot instance $INSTANCE_ID launched from AMI $AMI_ID with instance type $TARGET_INSTANCE_TYPE, gp3 volume, and security group $SECURITY_GROUP_ID"
 
 # Tagging the launched instance with the specified name tag
@@ -383,17 +410,19 @@ echo "Tags added to the launched instance and storage."
 echo "Deleting cold HDD, AMI, and snapshot..."
 aws ec2 deregister-image --image-id $AMI_ID --region $REGION
 aws ec2 delete-snapshot --snapshot-id $SNAPSHOT_ID --region $REGION
-aws ec2 delete-volume --volume-id $VOLUME_ID --region $REGION 
+aws ec2 delete-volume --volume-id $VOLUME_ID --region $REGION  
 ```
 
-WARNING: If your spot request doesn't go through, it may delete your HDD, leaving you without your data. Please keep this in mind and the script is not responsible for lost data. Make sure to take a backup of any important data to an external service before shutting off. 
+Simply use a program like Notepad++ to edit the values at the beginning of the file with your information. Save the file and name it something simple like "start-server" and give it the extension .sh on Mac or Linux, or .ps1 on Windows. Now, whenever you're ready to start your server, just launch this script on your computer by going to your terminal and typing ./start-server.sh or .ps1 depending on your OS. 
 
-Now, whenever you're ready to start your server, just launch this script on your computer. 
+Be careful however as if anything goes wrong during this process and you didn't notice, you could spend more money than you intended or delete data you meant to keep. Just monitor the AWS dashboard every once and a while to verify everything is in working order/what you expected. 
 
-# Step 5: Tailscale or Dynamic DNS
-Tailscale is a VPN service which will fix the issue which causes your local computer to become unpaired with NiceDCV or Sunshine. Tailscale is easy to setup and is included in step 3 as the first option. Using Tailscale has a quite a few benefits and allows Apple devices which are not MacOS based to connect to your server. It even allows you to use no IP address at all as you can make a connection with just a word. It is recommended you use Tailscale instead, even if there are some latency issues.
+# Step 5: Tailscale or DDNS
+Tailscale is a VPN service that fixes the big issue of unpairing on Moonlight and provides a consistent connection address for NiceDCV. Using Tailscale has a quite a few benefits while also securing access to your server to only your Tailscale device. It even allows you to use no IP address at all as you can make a connection with just a word via their MagicDNS service. It is recommended you use Tailscale as the means to connect to your instance as latency should be low.
 
-A drawback however is latency, for some, it will increase latency too much. You also may not be allowed to use a VPN in all circumstances. In that case, just use [Duck DNS](https://www.duckdns.org/) (which also happens to be hosted on AWS) and create an account by clicking the many sign in options at the top. Once logged in, go to domains and create a new domain like below. 
+After 12 months, you will run out a free IPV4 address and AWS will charge you to have one assigned on EC2. The below script may not work in scenarios where IPV6 is the only address type assigned to the instance and Tailscale would be recommended.   
+
+Tailscale is not a perfect solution however as you also may not be allowed to use a VPN in all circumstances. In that case, just use [Duck DNS](https://www.duckdns.org/) (which also happens to be hosted on AWS) and create an account by clicking the many sign in options at the top. Once logged in, go to domains and create a new domain like below. 
 
 ![Duck DNS new domain](https://user-images.githubusercontent.com/54446699/234106793-6204bb9b-cf07-43a6-a5e5-2e70b75ce752.png)
 
