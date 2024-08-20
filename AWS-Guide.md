@@ -12,20 +12,34 @@ The purpose of this guide is to:
 # Pricing Overview
 Before you get started, you should understand the pricing. This overview is assuming some costs are overruled by the AWS free tier (beyond just the 12 months). The first cost is the instance. If you used it for ten hours, you would be charged about $2.50 for a G4DN.xlarge instance (us-west-2). For your storage, if it was kept the entire month, you would only play 0.015 * your storage amount. For example, 128 gigabytes totals to 0.015 * 128 which equals 1.92. This is cheaper compared to snapshot pricing kept for the entire month at $6.40. The more you store, the better the savings as well. For example, snapshot pricing for 512 gigabytes is $25.60 vs $7.68 for storing a cold HDD. 
 
-On the topic of bandwidth pricing, you may never meet the [free bandwidth limit of 100 GBs every month](https://aws.amazon.com/about-aws/whats-new/2021/11/aws-price-reduction-data-transfers-internet/) of data going outside of AWS (like connecting and using Sunshine) but if you want to save bandwidth, you can turn down the allowed amount on Parsec and Moonlight. For data going INTO AWS, (downloading games or lots of files onto your machine) the data is free. You can download or do whatever you need in as small or large of a quantity as you need. Also, if you didn't know, your internet connection with AWS is usually very fast. At minimum in most cases, you're getting 1 GBPS with very low ping and symmetrical speeds. 
+Another major cost of AWS is outgoing bandwidth. You may never meet the [free bandwidth limit of 100 GBs every month](https://aws.amazon.com/about-aws/whats-new/2021/11/aws-price-reduction-data-transfers-internet/) of data going outside of AWS (like connecting and using Sunshine) but if you want to save bandwidth, you can turn down the allowed amount on Parsec and Moonlight. For data going INTO AWS, (downloading games or lots of files onto your machine) the data is free without limit. You can download or do whatever you need in as small or large of a quantity as you need. Also, if you didn't know, your internet connection with AWS is usually very fast. At minimum in most cases, you're getting 1 GBPS or higher with very low ping and symmetrical speeds so you might not sit and download games and files forever.
 
-## Comparison of pricing and power to other services
-The most direct comparison you can make with AWS is alternative cloud providers like Shadow and Paperspace. Shadow's ([Boost, as seen here](https://shadow.tech/shadowpc/offers)) costs $30/month. According to Shadow, it has a GTX 1080 (usually just an equivalent like P5000), eight vCores, 12 gigabytes of RAM, a 512 gig SSD by default with option for an HDD for more money plus a normal Windows 10 install with key and a 1 gig network connection. 
+## Pricing/power compared to other services
+The most direct comparison you can make with AWS is alternative cloud providers like Shadow and Paperspace. Shadow's ([Boost, as seen here](https://shadow.tech/shadowpc/offers)) costs $30/month. According to Shadow, it has a GTX 1080 (usually just an equivalent like P5000), eight vCores, 12 gigabytes of RAM, a 512 gig SSD by default with option for an HDD for expansion plus a normal Windows 10 install with key and a 1 GBPS network connection. 
 
-The equivalent to this for AWS is the G4dn.2xlarge, in us-west-2, the cost is $0.4436/hour as a spot instance. This is a mix between cheap and powerful for spot instances, while being similar to Shadow. The RAM on this instance is 32 gigs, double from Shadow. The GPU is somewhat more powerful compared to the 1080. The CPU has the same core count. The networking is pretty similar in speeds. Even if you do have the option to use a HDD on your AWS instance, there would be no need to. Making the biggest difference/benefit be storage and time. 512 gigs is included. When using AWS, that amount of storage can be expensive. 
+The equivalent to this for AWS is the G4dn.2xlarge. Based in Oregon, AWS has a few benefits. 
 
-Overall, the saving grace of a service like Shadow is just the infinite time you can use it and normal Windows 10 Home installs. This is important because some people may use their cloud computers for a long time and some may want the Microsoft Store but AWS is still more powerful at times. Thus, making AWS a good alternative to save money. You may evaluate whether you need more time for less power, or more power for less time. 
+- The cost is $0.4436/hour as a spot instance. This is an upgrade from Shadow without being too expensive.
 
-Paperspace, the next option, is pretty similar to AWS itself. The biggest factor here though is the cost. To elaborate, you can get 2 TBs of storage, but expect to [pay $120/month](https://docs.digitalocean.com/products/paperspace/machines/details/pricing/#paperspace-storage) while on AWS, the same amount of storage is technically $30/month (when using this script). If you want an RTX4000, (a really great and cost effective GPU option on Paperspace), it's about .56 cents/hour which does not include IP addresses. This is a large difference when compared to AWS which can go as low as .23 cents/hour. Paperspace may offer free bandwidth but it is at the cost of also paying for a static IP address as long as the instance exists, even while it's off. You can mitigate this using Tailscale. However, not everyone can use a VPN. Paperspace is still a good choice however, you can get a lot of power from Paperspace, plus they offer a student discount. It's simplified for most people, so you might have an easier time using Paperspace. 
+- The RAM on this instance is 32 gigs, double from Shadow. 
 
-If you're not looking to roll your own server, you can choose a prebuilt service for cloud gaming. Options like GeForce Now, Xbox Cloud Gaming, and Amazon Luna are available. Xbox Cloud Gaming requires a subscription to Game Pass Ultimate, priced at $19.99/month, while GeForce Now starts at $9.99/month. These are cheap prices but both services have limitations, such as restricted game libraries and platform compatibility issues. For example, some games on GeForce Now only support Steam or Epic copies, excluding those from using their copies of titles which are sourced from platforms like GOG. Additionally, indie games, certain mods, custom textures, and PC multiplayer may not be fully supported depending on the title. Amazon Luna, priced at $9.99/month, offers a smooth experience seemingly right on the same AWS infrastructure but its game library is also limited. It may not seem like it after reading about some of the downsides but due to the cost of these services and ease of access exploring these options may be a better experience then rolling out your own server. It depends on you. 
+- The GPU is from the 20 series while Shadow's is from the 10 series. 
 
-Let's get started. [First, get an AWS account.](https://console.aws.amazon.com/). It is free to register and you do not need to select a paid support plan. Once you give billing info, you'll be into an account ready to begin step 1. 
+- The CPU has the same core count. 
+
+- Storage is upgradeable without a separate drive or using an HDD. 
+
+Making the biggest difference/benefit for Shadow be storage, no time limits/hourly pricing and Windows 10. This is important because some people may use their cloud computers for a long time or not have to worry about how much time is used and some may want the Microsoft Store. 
+
+Paperspace, the next option, is pretty similar to AWS itself. The biggest factor here though is the cost. To elaborate, you can get 2 TBs of storage, but expect to [pay $120/month](https://docs.digitalocean.com/products/paperspace/machines/details/pricing/#paperspace-storage) while on AWS, the same amount of storage is technically $30/month (when using this script). If you want an RTX4000, (a really great and cost effective GPU option on Paperspace), it's about .56 cents/hour which does not include IP addresses. 
+
+This is a large contrast when compared to AWS which can go as low as .23 cents/hour and include a free IP address under the 12 month free tier. Paperspace may offer free bandwidth but it is at the cost of also paying for a static IP address as long as the instance exists, even while it's off. You can mitigate this using Tailscale. However, not everyone can use a VPN. 
+
+Paperspace is still a good choice because you can get a lot of power from Paperspace, the cards on offer are built for Workstation purposes, plus they offer a student discount. There's even an option for Windows 10 if you bring your own key. It's simplified for most people, so you might have an easier time using Paperspace instead of AWS. 
+
+If you're not looking to roll your own server, you can choose a prebuilt service for cloud gaming. Options like GeForce Now, Xbox Cloud Gaming, and Amazon Luna are available. Xbox Cloud Gaming requires a subscription to Game Pass Ultimate, priced at $19.99/month, while GeForce Now starts at $9.99/month. These are cheap prices but both services have limitations, such as restricted game libraries and platform compatibility issues. For example, some games on GeForce Now only support Steam or Epic copies, excluding those from using their copies of titles which are sourced from platforms like GOG. Additionally, indie games, certain mods, custom textures, and PC multiplayer may not be fully supported depending on the title and platform. Amazon Luna, priced at $9.99/month, offers a smooth experience seemingly right on the same AWS infrastructure but its game library is also limited. It may not seem like it after reading about some of the downsides bere but due to the cost of these services and ease of access when exploring these options may be a better experience or cheaper bill than rolling out your own server. 
+
+Let's get started. [First, get an AWS account](https://console.aws.amazon.com/). It is free to register and you do not need to select a paid support plan. Once you give billing info, you'll be into an account ready to begin step 1. 
 
 # Step 1: Request a limit increase
 AWS like many cloud providers rely on you contacting them and asking for a limit increase. This is something only you can do. To do so, open the "Service Quotas" dashboard by searching for it. 
@@ -38,14 +52,20 @@ Inside here, search for "G" and then select "All G and VT Spot Instance Requests
 
 ![Search results](https://user-images.githubusercontent.com/54446699/234097923-488df3c9-c17a-4a25-9ee9-0b053fc392b4.png)
 
-AWS may close your support case but don't worry, just reopen the case and specify your reasoning for wanting the limit increase. When you reopen it, you may mention reasons like using it for a workstation. Make sure to mention what region! 
+AWS may close your support case but don't worry, just reopen the case and specify your reasoning for wanting the limit increase. If your account is too new, they mwy not approve you. To get your account, say something like 
 
-# Step 2: Creating a Windows Server instance
+"Hello, I was interested in starting a small Workstation instance on EC2 so I can improve my workflow and access my work from wherever I am. I am simply requesting a limit increase of (4 or 8) vCPUs in the us-blank-2 region." 
+
+Do not copy and paste. State your own reason, state what applications you want to use be polite and thankful!
+
+Check your email frequently for a response to your request. 
+
+# Step 2: Creating a Windows Server 
 There are two main Workstation instance types you'll be interacting with namely: G5 and G4DN instances. G4DN include a pretty capable but dated GPU called the Tesla T4 running on the Turing architecture. G5 instances include a beefier 2nd gen AMD server CPU, use custom NVIDIA A10G Tensor Core GPUs and are more modern. AWS claims it to be a GTX 30 series card equivalent. For most, the difference in choice comes to availability and pricing.  
 
 The region you want **can** be different from what you're close to. For example, Northern California (us-west-1) has spot instances but nearby Oregon has spot instances which are not only cheaper but even include more the powerful G5 instances. You'll want to evaluate the best option for you by going to [the spot instance pricing page on AWS](https://aws.amazon.com/ec2/spot/pricing/).
 
-Once you've decided on what instance you want to launch, login to your AWS dashboard after receiving a confirmation email and talking to AWS support. Then search for EC2 which will bring you to the EC2 dashboard. 
+Once you've decided on what instance you want to launch, login to your AWS dashboard after receiving a confirmation email and talking to AWS support about your limit increase. Then search for EC2 on the main console page which will bring you to the EC2 dashboard. 
 
 Then click the orange "Launch instances" button on the top right of the screen. You'll then brought to the launch an instance screen. 
 
@@ -85,12 +105,12 @@ UDP:
 
 The port for NiceDCV is:
 
-TCP:
+TCP AND UDP:
 `8443`
 
 Parsec does not need any ports open.
 
-To edit the security group, select the edit button 
+To edit the security group, select the edit button and make your changes.
 
 ![Edit button](https://user-images.githubusercontent.com/54446699/234102235-41b075ef-cdc0-4fd5-b0fa-e1842e49b9df.png)
 
@@ -98,7 +118,9 @@ Then select "Add security group rule" and add your ports in. The image below is 
  
 ![Port example](https://user-images.githubusercontent.com/54446699/234102625-63ccc828-aa36-4b32-b1bc-df9f3409230d.png)
 
-The next thing that needs configuring is your storage amount. You can choose considerable amounts (like 1TB) but keep in mind that you still must pay for this storage. The recommended amount of storage is 256 GBs. For larger libraries, 512 GBs is still affordable. When creating this volume, please make sure to uncheck "Delete on termination" by selecting the blue "advanced" link on the top right hand corner. Below is an image highlighted of the things you need to click or configure. **You'll also want to change the volume type to GP3 for performance**. 
+Doing this opens this server to be connected by anything on the public internet which you can need for certain devices lacking a direction connection method. Like old game consoles or restricted/enterprise enrolled devices.
+
+The next thing that needs configuring is your storage amount. You can choose considerable amounts (like 1TB) but keep in mind that you still must pay for this storage. The recommended amount of storage is 256 GBs. For larger libraries, 512 GBs is still affordable. When creating this volume, please make sure to uncheck "Delete on termination" by selecting the blue "advanced" link on the top right hand corner. Below is an image highlighted of the things you need to click or configure. **You'll also want to change the volume type to GP3 for performance and value**. 
 
 ![Highlighted image of storage settings](https://user-images.githubusercontent.com/54446699/234103343-7defdffc-2e70-4012-9fb3-0f6b4f01e3b9.png)
 
@@ -106,11 +128,11 @@ Finally under "Advanced details" which you need to click to get open, select the
 
 ![Request spot instances checked](https://user-images.githubusercontent.com/54446699/234109996-e90d969c-46f8-42f1-ae22-8c16c6ff1b9f.png)
 
-Now you're ready to launch your instance, under the summary on the right hand side, you should see something similar to the image below and the button to launch the instance.
+Now you're ready to launch your instance, under the summary on the right hand side, you should see something similar to the image below and the button to launch the instance. This is your chance to verify everything is setup correctly.
 
 ![Summary](https://user-images.githubusercontent.com/54446699/234104476-91d6b8e8-7d6e-4f66-963f-fbdf2c8fae78.png)
 
-When you are ready and verified everything, click "launch instance" to start provisioning the server. Keep in mind, it could take up to 4 minutes for the instance to fully provision and allow you to copy your password. While selecting your instance, click connect, select the "RDP client" tab, and copy the IP address of the instance. Keep track of this IP address and save the password in your password manager. To connect, we need to get basic access through RDP. Every Windows computer comes with an RDP client. Just click the Windows flag/logo/start menu, then type RDP.
+When you are ready and verified everything, click "launch instance" to start provisioning the server. Keep in mind, it could take up to 4 minutes for the instance to fully provision and allow you to copy your password. While selecting your instance, click connect, select the "RDP client" tab, and copy the IP address of the instance. You should've been prompted to make a key file you downloaded on your computer during setup. Upload that file here to get your password. Keep track of this IP address and save the password in your password manager. To connect, we need to get basic access through RDP. Every Windows computer comes with an RDP client. Just click the Windows flag/logo/start menu, then type RDP.
 
 ![RDP client](https://i.ibb.co/RjHXSgt/image.png)
 
@@ -119,10 +141,14 @@ Not using Windows? There are other options for other OSes. For example, there is
 You can install Remmina by going to your terminal and typing...
 `sudo apt install remmina`
 
-Finally, you're now in your GPU accelerated instance. 
+Finally, you're now in your GPU accelerated instance ready to move on. 
 
 # Step 3: Using this script
-Click the start menu inside your server and click the PowerShell button on the start menu. Then copy-paste this code into the PowerShell command prompt.
+Before beginning, you'll need root keys. Normally, you could use another method but later on, they'll be used locally which can benefit from full account control. 
+
+To create some keys, visit the [IAM dashboard]    (https://console.aws.amazon.com/iam/home?/security_credentials#/security_credentials). Then scroll down to access keys and then select create access keys which will provide your new root keys. Save them somewhere safe as you'll need them on the server to get video drivers working.
+
+Click the start menu inside your server and click the PowerShell tile on the start menu. Then copy-paste this code into the PowerShell command prompt.
 
 ```
 [Net.ServicePointManager]::SecurityProtocol = "tls12, tls11, tls" 
@@ -133,9 +159,9 @@ Expand-Archive "$ArchivePath.zip" -DestinationPath $ArchivePath -Force
 CD $ArchivePath\cloudstreaming-main | powershell.exe .\welcome.ps1  
 ```
 
-Some important notes when going through the script:
+Some important notes when going through the script on your server:
 
-* Use the automatic login with Sunshine and Parsec. Avoid with NiceDCV.
+* Use the automatic login option with Sunshine and Parsec. Avoid with NiceDCV.
 
 * If you're using Sunshine, saying yes to the headless display/monitor is required.
 
@@ -145,9 +171,9 @@ Some important notes when going through the script:
 
 [Picture Source](https://obsproject.com/wiki/How-to-disable-Windows-10-Hardware-GPU-Scheduler)
 
-Now you can test your chosen stream tech. Simply logout of RDP and connect to your instance through whatever way you chosen. 
+Now you can connect to your instance through whatever way you chosen. 
 
-If it's through Sunshine, you can open the Sunshine dashboard at https://localhost:47990. Then go to Moonlight and connect to your IP address (at least for now), then on the Sunshine dashboard, select the PIN tab and input the PIN seen on your Moonlight device. Restart the server and connect to desktop. 
+If it's through Sunshine, you can open the Sunshine dashboard at https://localhost:47990 on the server. Then go to Moonlight and connect to your IP address (at least for now), then on the Sunshine dashboard, select the PIN tab and input the PIN seen on your Moonlight device. Restart the server and connect to desktop option.
 
 For both Parsec and Sunshine, if you see only a black screen when connecting or your desktop but cannot interact with it, make sure that capture system keys in Moonlight's settings have been enabled and simply press Windows Key and P or Command and P then use the UP arrow once or DOWN arrow twice then hit enter. At some point, your display will become usable. If not, something is wrong with your setup. 
 
@@ -160,11 +186,13 @@ Plan to only use your server temporarily (like a couple days before never using 
 
 Initially, this section contained a Lambda function by TechGuru, which simply took a snapshot of your storage because it was cheaper than keeping a volume on AWS active. The problem is, snapshots, are still quite expensive. There is a better option. The solution is to use a "cold hard drive" which is extremely cheap and a different Lambda function created just for this guide. The cold HDD is really slow though, so you cannot store games or other things without it feeling miserable but you can still use them for their cost benefits. 
 
-Technically just using snapshots for this is perfectly fine as the cost of incremental snapshots/ones after the first should be cheaper. However, if you decide not to use the snapshot for a couple months, it is safe to assume you'd be charged a large amount to keep it for that month even though you didn't use it. This process is done to minimize the cost of storage when it's unused completely. 
+Technically just using snapshots for this is perfectly fine as the cost of incremental snapshots after the first should be cheaper than what you initially paid. However, if you decide not to use the snapshot for a couple months, it is safe to assume you'd be charged a large amount to keep it for that month even though you didn't use it. This process is done to minimize the cost of storage when it's unused completely and also when used frequently. Something plain snapshots can do but not as cost effective. 
 
-The idea is this: first, you install your stuff onto regular GP3 EBS storage. Average storage, pretty good for most games or other activities. Afterward, you turn off your instance and the script will convert the GP3 storage into a snapshot. Instead of just keeping a snapshot though, it takes your snapshot and then converts it into a hard drive. Then deletes the snapshot. According to AWS, ["You incur charges based on the size of your snapshot and the length of time that you keep the snapshot."](https://repost.aws/knowledge-center/ebs-snapshot-billing) therefore, the cost should be relatively low since we aren't keeping the snapshot for long at all. 
+The idea is this: 
 
-You might ask why you need a snapshot to do this process. The reason why it creates a temporary snapshot is because your GP3 volume cannot be natively transferred to a different volume type. The snapshot is there to take a point in time "picture" of your data which can then be transferred over to a different volume type. The snapshot is just a handler of data, you can just delete it and the data is stored onto a different drive for whenever you need it again. 
+First, you install your stuff onto regular GP3 EBS storage. Average storage, pretty good for most games or other activities. Afterward, you turn off your instance and the script will convert the GP3 storage into a snapshot. Instead of just keeping a snapshot though, it takes your snapshot and then converts it into a hard drive. Then deletes the snapshot. According to AWS, ["You incur charges based on the size of your snapshot and the length of time that you keep the snapshot."](https://repost.aws/knowledge-center/ebs-snapshot-billing) therefore, the cost should be relatively low as we are not keeping these snapshots alive for long. 
+
+You might ask why you need a snapshot to do this process if we're just converting. The reason why it creates a temporary snapshot is because your GP3 volume cannot be natively transferred to a different volume type. The snapshot is there to take a point in time "picture" of your data which can then be transferred over to a different volume type. The snapshot is just a handler of data, you can just delete it and the data is stored onto a different drive for whenever you need it again. 
 
 First, search for Lambda in the AWS console and click the create function button. 
 
@@ -422,7 +450,7 @@ Tailscale is a VPN service that fixes the big issue of unpairing on Moonlight an
 
 After 12 months, you will run out a free IPV4 address and AWS will charge you to have one assigned on EC2. The below script may not work in scenarios where IPV6 is the only address type assigned to the instance and Tailscale would be recommended.   
 
-Tailscale is not a perfect solution however as you also may not be allowed to use a VPN in all circumstances. In that case, just use [Duck DNS](https://www.duckdns.org/) (which also happens to be hosted on AWS) and create an account by clicking the many sign in options at the top. Once logged in, go to domains and create a new domain like below. 
+Tailscale is not always a perfect solution because you also may not be allowed to use a VPN in all circumstances. In that case, just use [Duck DNS](https://www.duckdns.org/) (which also happens to be hosted on AWS) and create an account by clicking the many sign in options at the top. Once logged in, go to domains and create a new domain like below. 
 
 ![Duck DNS new domain](https://user-images.githubusercontent.com/54446699/234106793-6204bb9b-cf07-43a6-a5e5-2e70b75ce752.png)
 
@@ -481,4 +509,4 @@ Now you can go to Moonlight and use your Duck DNS address to connect!
 ![Connection to Moonlight example](https://user-images.githubusercontent.com/54446699/234108605-c5fdd2fc-b858-4e64-aad7-e11c6130c9bc.png)
 
 # Enjoy your instance!
-Finally, the end result is a very cost effective workstation instance on AWS, which runs a very powerful workstation GPU ready for lots of things. We've accomplished this first when we requested the best priced instances by using spot instances. Then we used this script to quickly setup the basics needed for our instance to run and view a low latency picture from our machine. Afterward, we installed the best video drivers for our use case. We moved onto making our storage cheaper and making it easier to start and setup an instance every time we want to use it. Then we finally made it easier to access our instance when we have a dynamic IP addresses, which was done to save more money. 
+Finally, the end result is a very cost effective workstation instance on AWS, which runs a very powerful workstation GPU ready for lots of things. We've accomplished this first when we requested the best priced instances by using spot instances. Then we used this script to quickly setup the basics needed for our instance to run and view a low latency picture from our machine. Afterward, we installed the best video drivers for our use case. We moved onto making our storage cheaper and making it easier to start and setup an instance every time we want to use it. Then we finally set up a connection to our server even if we use dynamic IP addresses so we don't pay for a static one. 
