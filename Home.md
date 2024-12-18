@@ -46,19 +46,19 @@ Here is a table comparing each program:
 |---|---|---|---|
 | Supported devices | Desktop (Windows, MacOS (ARM, X86_x64) Linux) | Desktop (Windows (ARM, X86_64), MacOS (ARM, X86_64), Linux (ARM, X86_64), gaming consoles, RPI, Android, IOS, streaming boxes, Steam Link, FireOS tablets etc | Desktop (Windows, Mac, Debian), Android |
 | Supported clouds | AWS, paid on others | Any | Any |
-| Supported resolution | 4k, multiple monitors | 4k, unsure about multiple monitors | 4k, pay for multiple monitors |
-| Controller support | Supported with Windows client | Requires a patch | May need a patch |
+| Supported resolution | 4k, multiple monitors | 4k, multiple monitors | 4k, pay for multiple monitors |
+| Controller support | Supported with Windows client | May need a patch | May need a patch |
 | Price | Free with AWS, paid on others | Free and open source | Free but option to pay for features |
-| Support | AWS | Community support | Only for paid |
+| Support | AWS | Community support | Only for paid users |
 | Documentation | Documentation provided | Documentation provided | Support site with info |
 
 # Overview of step two
-Step two is a important step, it gets the computer to act closer to Windows 10. This can be seen with a something like the simple command which fixes the default feature requiring the user to provide a reason to shutdown the server, instead shutting down when you ask. It may seem minor but the installed features and minor commands will go a long way to making it feel closer to normal Windows 10. 
+Step two is a important step, it gets the server to act closer to regular Windows. This can be seen with something like turning of shutdown reasoning. It may seem minor but the installed features and minor commands step 2 will go a long way to making it feel closer to normal Windows installation. Some of the installed features are also needed for graphics drivers on AWS.
 
-This step can be skipped if the user prefers. 
+This step can be skipped depending on the cloud provider. 
 
 # Overview of step three
-This step gives you the option to download (mostly closed sourced) software from their official sources. This step just makes things easier to get set up on your cloud computer. Since this script is also for gaming, there are a few game clients. Everything will install silently and be setup just like if you did it yourself! Why have it? It's only because most people want to quickly go through the process of setting up their cloud computers. The script helps to get rid of manually going to all the links you might normally go to on a new computer. 
+This step gives you the option to download (mostly closed sourced) software from their official sources. This step just makes things easier to get set up on your cloud computer. Since this script is also for gaming, there are a few game clients. Everything will install silently and be setup just like if you did it yourself! Why have it? It's only because most people want to quickly go through the process of setting up their cloud computers. The script helps to get rid of manually going to all the links you might normally go to on a new computer. If you need more software, use [Ninite](https://ninite.com).
 
 This step can be skipped if the user prefers. 
 
