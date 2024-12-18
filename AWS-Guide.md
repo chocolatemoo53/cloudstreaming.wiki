@@ -12,38 +12,41 @@ The purpose of this guide is to:
 # Pricing Overview
 Before you get started, you should understand the pricing. This overview is assuming some costs are overruled by the AWS free tier (beyond just the 12 months). The first cost is the instance. If you used it for ten hours, you would be charged about $2.50 for a G4DN.xlarge instance (us-west-2). For your storage, if it was kept the entire month, you would only play 0.015 * your storage amount. For example, 128 gigabytes totals to 0.015 * 128 which equals 1.92. This is cheaper compared to snapshot pricing kept for the entire month at $6.40. The more you store, the better the savings as well. For example, snapshot pricing for 512 gigabytes is $25.60 vs $7.68 for storing a cold HDD. 
 
-Another major cost of AWS is outgoing bandwidth. It's difficult to assume or provide an accurate amount of bandwidth someone can use. You may never meet the [free bandwidth limit of 100 GBs every month](https://aws.amazon.com/about-aws/whats-new/2021/11/aws-price-reduction-data-transfers-internet/) of data going outside of AWS (like connecting and using Sunshine or Parsec) but if you want to avoid a large bill, you can turn down the allowed amount to 10-15 MBPS on Parsec and Moonlight. For data going INTO AWS, (downloading games or lots of files onto your machine) the data is free without limit. You can download or do whatever you need in as small or large of a quantity as you need. Also, if you didn't know, your internet connection with AWS is usually very fast. At minimum in most cases, you're getting 1 GBPS or higher with very low ping and symmetrical speeds reducing the amount of time waiting for your instance to download files/games.
+Another major cost of AWS is outbound bandwidth. It's difficult to assume or provide an accurate amount of bandwidth someone may use. You may never meet the [free bandwidth limit of 100 GBs every month](https://aws.amazon.com/about-aws/whats-new/2021/11/aws-price-reduction-data-transfers-internet/) of data going outside of AWS (like connecting and using Sunshine or Parsec) but there are ways to decrease your usage so you don't accidentally get a large bill from going over. For data going INTO AWS, (downloading games or lots of files onto your machine) the data is free without limit. You can download or do whatever you need in as small or large of a quantity as you need. Also, if you didn't know, your internet connection with AWS is usually very fast. At minimum in most cases, you're getting 1 GBPS or higher with very low ping and symmetrical speeds reducing the amount of time waiting for your instance to download files/games.
 
 ## Pricing/power compared to other services
 The most direct comparison you can make with AWS is alternative cloud providers like Shadow and Paperspace. Shadow's ([Boost, as seen here](https://shadow.tech/shadowpc/offers)) costs $30/month. According to Shadow, it has a GTX 1080 (usually just an equivalent like P5000), eight vCores, 12 gigabytes of RAM, a 512 gig SSD by default with option for an HDD for expansion plus a normal Windows 10 install with a key and a 1 GBPS network connection. 
 
 The equivalent to this for AWS is the G4dn.2xlarge. Based in Oregon, AWS has a few benefits. 
 
-- The cost is $0.4436/hour as a spot instance. This is an upgrade from Shadow without being too expensive.
+- The cost is $0.4436/hour as a spot instance. There are no monthly fees beyond storage.
 
 - The RAM on this instance is 32 gigs, double from Shadow. 
 
-- The GPU is from the 20 series while Shadow's is from the 10 series. 
+- The CPU has the same vCPU count. 
 
-- The CPU has the same core count. 
+- Storage is upgradeable without using a separate drive or using an HDD. 
 
-- Storage is upgradeable without a separate drive or using an HDD. 
+When compared to consumer GPUs, generally the performance of g4dn from AWS is close to a 20 series card while Shadow's is close to the 10 series. For some, this is a major difference and it unlocks features like DLSS and Ray Tracing. 
 
-Making the biggest difference/benefit for Shadow be storage, no time limits/hourly pricing and Windows 10. This is important because some people may use their cloud computers for a long time or not have to worry about how much time is used and some may want the Microsoft Store.
+This makes the biggest differences/benefits of Shadow be the large faster storage, no time limits/hourly pricing and Windows 10. Before starting this guide, you should evaluate whether these are benefits that you want or not. 
 
-There is also a larger tier which fixes some of the above issues, even giving you Windows 11. However, it has a steep cost at $50 a month. 
+There is also a larger tier on Shadow which fixes some of the above issues, even giving you Windows 11. However, it has a steep cost at $50 a month. This guide aims to be a replacement for a subscription like this, as with AWS, you only pay for what you use. 
 
-Paperspace, the next best option, is pretty similar to AWS itself. The biggest factor here though is the cost. To elaborate, you can get 2 TBs of storage, but expect to [pay $120/month](https://docs.digitalocean.com/products/paperspace/machines/details/pricing/#paperspace-storage) while on AWS, the same amount of storage is technically $30/month (when using this guide). If you want an RTX4000, (a really great and cost effective GPU option on Paperspace), it's about .56 cents/hour which does not include IP addresses. 
+Paperspace, the next best option, is pretty similar to AWS itself. They are a great option with unlimited bandwidth and generally fast storage. However, the biggest factor leaning against it is the cost. To elaborate, you can get 2 TBs of storage, but expect to [pay $120/month](https://docs.digitalocean.com/products/paperspace/machines/details/pricing/#paperspace-storage) while on AWS, the same amount of storage is technically $30/month (when using this guide). If you want an RTX4000, (a really great and cost effective GPU option on Paperspace), it's about .56 cents/hour which does not include IP addresses. 
 
-This is a large contrast when compared to AWS which can go as low as .23 cents/hour and include a free IP address under the 12 month free tier. Paperspace may offer free unlimited bandwidth which is huge deal if you're using a 4K monitor but it is at the cost of also paying for a static IP address as long as the instance exists, even while it's off. Plus, the increased price per hour just to use your machine. You could use a VPN to solve the issue with IP addresses but not every situation allows for one. For example, if you used Sunshine with Paperspace, you'd have to setup a VPN. Now, if you want to use a Moonlight client on a niche device that lacks direct Tailscale support, without doing very complex setup, there would be no way to connect to this machine without a static domain or IP attached. 
+This is a pretty major disadvantage compared to AWS which can go as low as .23 cents/hour and includes a free IP address under the 12 month free tier while Paperspace charges for a static IP address as long as the instance exists, even when it is off. Paperspace may offer free unlimited bandwidth which is huge deal if you're using a 4K HDR monitor but the cost of the machines adds up. Paperspace initially offered Windows, even Windows 10 as long as you provided a key. However, a new account does not have access to Windows. Another disadvantage compared to AWS, who offer updated Windows Server completely licensed.
 
-Paperspace is still a good choice because you can get a lot of power from Paperspace, some cards on offer are built for Workstation purposes. There's even an option for Windows 10 if you bring your own key. It's simplified for most people, so you might have an easier time using Paperspace instead of AWS. 
+Paperspace is still a good choice because you can get a lot of power, especially on the more expensive 30 series generation GPUs and those cards on offer are built for Workstation purposes explicitly. Plus, they offer servers directly in New York. It's a very simplified experience for most people, so you might have an easier time using Paperspace instead of AWS. 
 
-Feel free to skip this section to step 1 if you're not gaming on your cloud computer. Other alternatives include a prebuilt service for cloud gaming. GeForce Now, Xbox Cloud Gaming, and Amazon Luna are available for this purpose. Xbox Cloud Gaming requires a subscription to Game Pass Ultimate, priced at $19.99/month, while GeForce Now starts at $9.99/month. These are cheap prices but both services have limitations, such as restricted game libraries and platform compatibility issues. For example, some games on GeForce Now only support Steam or Epic copies, excluding those from using their copies of titles which are sourced from platforms like GOG. Additionally, indie games, certain mods, custom textures, and PC multiplayer may not be fully supported depending on the title and platform.
+Feel free to skip this section to step 1 if you're not gaming on your cloud computer. There are other alternatives if you're simply just looking to game. For example, there are tons of prebuilt services for cloud gaming. GeForce Now, Xbox Cloud Gaming, and Amazon Luna are available for this purpose. GeForce Now starts at $9.99/month or even free if you are willing to wait in a long queue line. These are cheap prices but GeForce Now has its limitations, such as restricted game libraries and platform compatibility issues. For example, some games on GeForce Now only support Steam and/or Epic copies, excluding people from using their copies of titles which are sourced from platforms like GOG. Some games are just not available, even though they are included in a subscription like PC Game Pass. Additionally, indie games, certain mods, custom textures, and some PC multiplayer mods may not be fully supported depending on the title and platform.
+They have also started limiting new accounts to only 100 hours a month. Even though most people would not go over this much time, it is worth noting nonetheless. 
 
-Amazon Luna, priced at $9.99/month, offers a smooth experience seemingly right on the same AWS infrastructure but its game library is also restricted. This can be negated as you can get a limited experience by subscribing to Amazon Prime. If you do, some games can be bought from GOG or Ubisoft exclusively and as long as you have connected your accounts, you can play on Luna for unlimited time with Prime. Amazon Prime subscriptions are a common and shareable subscription. 
+Xbox Cloud Gaming requires a subscription to Game Pass Ultimate, priced at $19.99/month. They simply offer a stripped down Xbox in the cloud which plays the game, continuing where you left off. This progress syncs whenever you start the same game on a real console. This of course restricts your library down to what Game Pass offers. They also offer the ability to play games that you have bought but it is currently a limited library. The amount of servers do not compare to the amount on offer from other providers and the bitrate is very low, meaning choppy, blocky, sometimes laggy gameplay. However, for people who normally use the Game Pass ecosystem, this isn't a bad deal and is yet another great perk of Game Pass Ultimate but for the rest of the people who do not already pay for it, it's not the best platform.  
 
-These services while providing less control instead provide ease of access, a predictable bill and an easy way to access a personal cloud computer. Consider them if you believe their libraries will suit your needs. 
+Amazon Luna, priced at $9.99/month, offers a smooth experience seemingly right on the same AWS infrastructure but its game library is severely restricted and dated. It is also stuck in 1080p only when streaming. Amazon Luna's library does expand a little bit every month with Amazon Prime which also allows some games to be bought from GOG or Ubisoft exclusively and once you have connected your accounts you can play on Luna for unlimited time as long as you own a Prime subscription. Since Amazon Prime subscriptions are a common and shareable subscription, this may be a great option if you find the game library suitable for you. 
+
+These services while providing less control over some features instead provide ease of access, a predictable bill and an easy way to access a "personal" cloud computer. Consider them if you believe their libraries will suit your needs. 
 
 Let's get started. [First, get an AWS account](https://console.aws.amazon.com/). It is free to register and you do not need to select a paid support plan. Once you give billing info, you'll be into an account ready to begin step 1. 
 
@@ -169,21 +172,27 @@ Some important notes when going through the script on your server:
 
 * Use the automatic login option with Sunshine and Parsec. Avoid with NiceDCV.
 
-* If you're using Sunshine, saying yes to the headless display/monitor is required.
+* If you're using Sunshine, saying yes to the headless display/monitor is needed in most cases. Simply say yes when asked about installing one and follow the steps later on to get it working. 
 
-* If you're a Sunshine user only, turn HAGs on using Windows settings under Graphics Settings in Display. 
+* If you're a Sunshine user only, turn HAGs on using Windows settings (only for Windows Server 2022 and under) through Graphics Settings in Display settings on the settings app. 
 
 ![HAGs setting on](https://github.com/chocolatemoo53/cloudstreaming/assets/54446699/14b798b7-888f-48fa-b613-b6b24eea05a5)
 
 [Picture Source](https://obsproject.com/wiki/How-to-disable-Windows-10-Hardware-GPU-Scheduler)
 
-Now you can connect to your instance through whatever way you chosen. 
+Step 3 will ask if you want to install Tailscale. The recommend option is to say yes. Tailscale is a VPN which connects you to your server with little latency. You can make a [a free account](https://login.tailscale.com/start) and simply just install the app onto your computer. If you cannot connect your personal devices to Tailscale, feel free to skip and simply just use your IP address. However, it is highly recommended to use it for a variety of reasons and really simplifies/secures the connection between the server and you. 
 
-If it's through Sunshine, you can open the Sunshine dashboard at https://localhost:47990 on the server. Then go to Moonlight and connect to your IP address (at least for now), then on the Sunshine dashboard, select the PIN tab and input the PIN seen on your Moonlight device. Restart the server and connect to desktop option.
+After all of this, you'll have finished the script and you have probably restarted your server a few times. From now, you can connect to your server through your chosen streaming technology. 
 
-For both Parsec and Sunshine, if you see only a black screen when connecting or your desktop but cannot interact with it, make sure that capture system keys in Moonlight's settings have been enabled and simply press Windows Key and P or Command and P then use the UP arrow once or DOWN arrow twice then hit enter. At some point, your display will become usable. If not, something is wrong with your setup. 
+With Parsec, simply make sure you are logged in on your personal computer and the server. They will automatically sync up and Parsec will show your server whenever it is available for use. 
 
-If you're using NiceDCV, simply copy the IP address, [download the NiceDCV client](https://download.nice-dcv.com/latest.html), then paste it into the address field. Grab your credentials from earlier and login to the Admin account. That's all you need for NiceDCV. 
+With Sunshine, you can open the Sunshine dashboard at https://localhost:47990 on the server. Then go to Moonlight and connect to your IP address (at least for now), then on the Sunshine dashboard, select the PIN tab and input the PIN seen on your Moonlight device. Restart the server. Then inside of Moonlight, select the connect to desktop option.
+
+For both Parsec and Sunshine, if you see only a black screen when connecting or your desktop but cannot interact with it, make sure that capture system keys in Moonlight's settings have been enabled and simply press Windows Key and P or Command and P then use the UP arrow once or DOWN arrow twice then hit enter. At some point, your display will become usable. If not, something is wrong with your setup. Feel free to open an issue on this repository if that is the case.  
+
+When connecting with Sunshine or Parsec, turn down the allowed amount to 10-15 MBPS on Parsec and Moonlight to avoid a large outbound bandwidth cost. You'll also want to use the h265 codec through Moonlight on your computer to save some bandwidth, as long as your computer can handle streaming it. Some computer cannot and therefore you must use h264.
+
+If you're using NiceDCV, [download the NiceDCV client](https://download.nice-dcv.com/latest.html), grab your server's IP address and then paste it into the address field. Grab your Administrator credentials which were used to login to Windows/connect to RDP and input them. That's all you need for NiceDCV. 
 
 You can now turn off your instance by shutting down within Windows. Make sure to check if your storage is still there in the AWS dashboard after a couple minutes otherwise, your data will be gone. Do not install your applications or games yet until you have passed or decided to skip the next step. 
 
@@ -447,72 +456,14 @@ aws ec2 delete-snapshot --snapshot-id $SNAPSHOT_ID --region $REGION
 aws ec2 delete-volume --volume-id $VOLUME_ID --region $REGION  
 ```
 
-Simply use a program like Notepad++ to edit the values at the beginning of the file with your information. Save the file and name it something simple like "start-server" and give it the extension .sh on Mac or Linux, or .ps1 on Windows. Now, whenever you're ready to start your server, just launch this script on your computer by going to your terminal and typing ./start-server.sh or .ps1 depending on your OS. 
+Simply use a program like Notepad++ to edit the values at the beginning of the file with your information. Save the file and name it something simple like "start-server" and give it the extension .sh on Mac or Linux, or .ps1 on Windows. Now, whenever you're ready to start your server, just launch this script on your computer by going to your terminal and typing ./start-server.sh or .ps1 depending on your OS. Be careful when running this script because if anything goes wrong during this script's processes, you could accidentally spend more money then you intended or delete data you meant to keep. Just monitor the AWS dashboard every once and a while to verify everything is in working order/what you expected.
 
-Be careful however as if anything goes wrong during this process and you didn't notice, you could spend more money than you intended or delete data you meant to keep. Just monitor the AWS dashboard every once and a while to verify everything is in working order/what you expected. 
+# Side note: Tailscale or DDNS
+Tailscale is a VPN service which connects your devices together like a mesh. Technically it is far superior to plain connections as your devices can communicate with each other as if they were native devices on the same network. 
 
-# Step 5: Tailscale or DDNS
-Tailscale is a VPN service that fixes the big issue of unpairing on Moonlight and provides a consistent connection address for NiceDCV. Using Tailscale has a quite a few benefits while also securing access to your server to only your Tailscale device. It even allows you to use no IP address at all as you can make a connection with just a word via their MagicDNS service. It is recommended you use Tailscale as the means to connect to your instance as latency should be low.
-
-After 12 months, you will run out a free IPV4 address and AWS will charge you to have one assigned on EC2. The below script may not work in scenarios where IPV6 is the only address type assigned to the instance and Tailscale would be recommended.   
-
-Tailscale is not always a perfect solution because you also may not be allowed to use a VPN in all circumstances. In that case, just use [Duck DNS](https://www.duckdns.org/) (which also happens to be hosted on AWS) and create an account by clicking the many sign in options at the top. Once logged in, go to domains and create a new domain like below. 
+If your own devices cannot install Tailscale, then you can use a Dynamic DNS provider and simply manually update the IP address of your machine. Make sure the ports you need are open on your security group. One option for this is [Duck DNS](https://www.duckdns.org/) (which also happens to be hosted on AWS) and is free. You can create an account by clicking the many sign in options at the top. Once logged in, go to domains and create a new domain like below.
 
 ![Duck DNS new domain](https://user-images.githubusercontent.com/54446699/234106793-6204bb9b-cf07-43a6-a5e5-2e70b75ce752.png)
-
-Create a new Lambda function and select the latest version of Python (this was tested with version 3.11) then from there, go to the "Code" tab, if not already there, and paste this code into the empty box. Don't forget to change the domain, token and region, along with supplying your instance name. Then click deploy to save the code. 
-
-```
-import http.client
-import boto3
-import botocore
-
-duckdns_domain = 'yourdomain' # Just the domain part, exclude duckdns.org
-duckdns_token = 'yourtoken'
-instance_region = 'yourinstanceregion'
-instance_name = 'yourinstancename'
-
-def lambda_handler(event, context):
-    try:
-        # Connect to region
-        ec2 = boto3.client('ec2',region_name=instance_region)
-        res_client = boto3.resource('ec2', region_name=instance_region)
-        
-        # Get instance name
-        response = ec2.describe_instances(Filters=[{'Name': 'tag:Name', 'Values': [instance_name]}])
-
-        # Extract the public IP address from the response
-        public_ip_address = response['Reservations'][0]['Instances'][0]['PublicIpAddress']
-
-        # Print the public IP address
-        print(f"Sending a request to DuckDNS to update public IP address of {instance_name} which currently is {public_ip_address}")
-
-        # Update DuckDNS using URL
-        duckdns_update_url = f"https://www.duckdns.org/update?domains={duckdns_domain}&token={duckdns_token}&ip={public_ip_address}"
-
-        # Make HTTP request to update DuckDNS record
-        connection = http.client.HTTPSConnection("www.duckdns.org")
-        connection.request("GET", duckdns_update_url)
-        response = connection.getresponse()
-
-    except botocore.exceptions.ClientError as e:
-        error_code = e.response['Error']['Code']
-        print(f"AWS Error: {error_code} - {e.response['Error']['Message']}")
-    except Exception as e:
-        print(f"Error: {e}")
-```
-
-Then go to the "General configuration" tab and click on edit. 
-
-![General configuration tab](https://github.com/chocolatemoo53/cloudstreaming/assets/54446699/b76e69f3-6fa9-43ba-9489-d675457b0bb4)
-
-Then, select your role at the bottom with the "View the xxxxxxx-role-xxxx role on the IAM console". and add the **AmazonEC2FullAccess** permission with "Add permissions" button at the top right. This will allow the function to manage your EC2 instance.
-
-Now, go to EventBridge by searching for it in the console and select your region. Create a new rule on the right hand side, with any name and description, and click next. It will ask you for a event pattern, select EC2 as the service, event type as "EC2 State-change Notification" then specific state(s) as running and/or pending. Under targets, go to select target type and select Lambda. Choose your DuckDNS function. 
-
-Now you can go to Moonlight and use your Duck DNS address to connect!
-
-![Connection to Moonlight example](https://user-images.githubusercontent.com/54446699/234108605-c5fdd2fc-b858-4e64-aad7-e11c6130c9bc.png)
 
 # Enjoy your instance!
 Finally, the end result is a very cost effective workstation instance on AWS, which runs a very powerful workstation GPU ready for lots of things. We've accomplished this first when we requested the best priced instances by using spot instances. Then we used this script to quickly setup the basics needed for our instance to run and view a low latency picture from our machine. Afterward, we installed the best video drivers for our use case. We moved onto making our storage cheaper and making it easier to start and setup an instance every time we want to use it. Then we finally set up a connection to our server even if we use dynamic IP addresses so we don't pay for a static one. 
