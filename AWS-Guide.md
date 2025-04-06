@@ -61,7 +61,7 @@ Inside here, search for "G" and then select "All G and VT Spot Instance Requests
 
 ![Search results](https://user-images.githubusercontent.com/54446699/234097923-488df3c9-c17a-4a25-9ee9-0b053fc392b4.png)
 
-AWS may close your support case but don't worry, just reopen the case and specify your reasoning for wanting the limit increase. If your account is too new, they mwy not approve you. To get your account, say something like 
+AWS may close your support case but don't worry, just reopen the case and specify your reasoning for wanting the limit increase. If your account is too new, they may not approve you. To get your account, say something like 
 
 "Hello, I was interested in starting a small Workstation instance on EC2 so I can improve my workflow and access my work from wherever I am. I am simply requesting a limit increase of (4 or 8) vCPUs in the us-blank-2 region." 
 
@@ -92,10 +92,14 @@ Underneath key pair (login), create a new key pair, this is used for getting the
  
 ![Key pair screen](https://user-images.githubusercontent.com/54446699/234100218-a19a79df-76f1-42d4-8ae3-3ebbbcf9bc48.png)
 
+Now, you need to set up your security group (this is like a firewall).
+
+Doing this opens this server to be connected by anything on the public internet which you can need for certain devices lacking a direction connection method. Like old game consoles or restricted/enterprise enrolled devices. The only port you need to have open is RDP, which is one of the available options listed. Just select that and make sure it's open to your IP address only (Google "what is my IP" to check what AWS grabbed). However, the rest of this section is not a required step as you can optionally install a VPN which will get rid of the need to have open ports, which will in a way make your system more secure. Therefore, unless you know your device cannot run a VPN (old game consoles or restricted/enterprise enrolled devices), you can just skip putting these ports in.  
+
 Before you continue, check out the main wiki page which explains some of the key differences between streaming technologies. If you want the way AWS recommends and a simple setup for this section, try NiceDCV. 
 
-Once you have your preferred choice, you need to set up your security group (this is like a firewall). The ports you need open depend on what application you plan to use to stream.
-
+Once you have your preferred choice, you can use the ports below. The ports you need open depend on what application you plan to use to stream. Again, feel free to skip this in a favor of the VPN instead.
+ 
 The ports for Sunshine are:
 
 TCP:
@@ -127,8 +131,6 @@ Then select "Add security group rule" and add your ports in. The image below is 
  
 ![Port example](https://user-images.githubusercontent.com/54446699/234102625-63ccc828-aa36-4b32-b1bc-df9f3409230d.png)
 
-Doing this opens this server to be connected by anything on the public internet which you can need for certain devices lacking a direction connection method. Like old game consoles or restricted/enterprise enrolled devices.
-
 The next thing that needs configuring is your storage amount. You can choose considerable amounts (like 1TB) but keep in mind that you still must pay for this storage. The recommended amount of storage is 256 GBs. For larger libraries, 512 GBs is still affordable. When creating this volume, please make sure to uncheck "Delete on termination" by selecting the blue "advanced" link on the top right hand corner. Below is an image highlighted of the things you need to click or configure. **You'll also want to change the volume type to GP3 for performance and value**. 
 
 ![Highlighted image of storage settings](https://user-images.githubusercontent.com/54446699/234103343-7defdffc-2e70-4012-9fb3-0f6b4f01e3b9.png)
@@ -145,19 +147,17 @@ When you are ready and verified everything, click "launch instance" to start pro
 
 ![RDP client](https://i.ibb.co/RjHXSgt/image.png)
 
-Not using Windows? There are other options for other OSes. For example, there is the [Remote Desktop app from the App Store](https://apps.apple.com/us/app/microsoft-remote-desktop/id1295203466?mt=12) from Microsoft (for Mac) or Remmina (for Linux)
+Not using Windows? There are other options for other OSes. For example, there is the [Windows app from the App Store](https://apps.apple.com/us/app/microsoft-remote-desktop/id1295203466?mt=12) from Microsoft (for Mac) or Remmina (for Linux)
 
 You can install Remmina by going to your terminal and typing...
 `sudo apt install remmina`
 
-Finally, you're now in your GPU accelerated instance ready to move on. 
+Finally, you're now in your GPU accelerated instance and ready to move on. 
 
 # Step 3: Using this script
-Before beginning, you'll need root keys. Normally, you could use another method but later on, they'll be used locally which can benefit from full account control. 
+To use the script to download GPU drivers, you'll need credentials in the form of root keys. This usually not recommended however, you will most likely be using them later in a different step. To make them, visit the [IAM dashboard](https://console.aws.amazon.com/iam/home?/security_credentials#/security_credentials). Then scroll down to access keys and then select create access keys which will provide your new root keys.
 
-To create some keys, visit the [IAM dashboard]    (https://console.aws.amazon.com/iam/home?/security_credentials#/security_credentials). Then scroll down to access keys and then select create access keys which will provide your new root keys. Save them somewhere safe as you'll need them on the server to get video drivers working.
-
-Click the start menu inside your server and click the PowerShell tile on the start menu. Then copy-paste this code into the PowerShell command prompt.
+Click the start menu inside your server and search for PowerShell. Then copy-paste this code into the PowerShell command prompt.
 
 ```
 [Net.ServicePointManager]::SecurityProtocol = "tls12, tls11, tls" 
@@ -168,36 +168,24 @@ Expand-Archive "$ArchivePath.zip" -DestinationPath $ArchivePath -Force
 CD $ArchivePath\cloudstreaming-main | powershell.exe .\welcome.ps1  
 ```
 
-Some important notes when going through the script on your server:
+Step 3 will ask if you want to install Tailscale. The recommend option is to say yes. Tailscale is a VPN which connects you to your server with little latency. You can make a [a free account](https://login.tailscale.com/start) and then install the app onto your personal computer. If you cannot connect your personal devices to Tailscale, feel free to skip and simply just use your IP address as long as you set up the proper ports when configuring the firewall.
 
-* Use the automatic login option with Sunshine and Parsec. Avoid with NiceDCV.
-
-* If you're using Sunshine, saying yes to the headless display/monitor is needed in most cases. Simply say yes when asked about installing one and follow the steps later on to get it working. 
-
-* If you're a Sunshine user only, turn HAGs on using Windows settings (only for Windows Server 2022 and under) through Graphics Settings in Display settings on the settings app. 
-
-![HAGs setting on](https://github.com/chocolatemoo53/cloudstreaming/assets/54446699/14b798b7-888f-48fa-b613-b6b24eea05a5)
-
-[Picture Source](https://obsproject.com/wiki/How-to-disable-Windows-10-Hardware-GPU-Scheduler)
-
-Step 3 will ask if you want to install Tailscale. The recommend option is to say yes. Tailscale is a VPN which connects you to your server with little latency. You can make a [a free account](https://login.tailscale.com/start) and simply just install the app onto your computer. If you cannot connect your personal devices to Tailscale, feel free to skip and simply just use your IP address. However, it is highly recommended to use it for a variety of reasons and really simplifies/secures the connection between the server and you. 
-
-After all of this, you'll have finished the script and you have probably restarted your server a few times. From now, you can connect to your server through your chosen streaming technology. 
+After all of this, you'll have finished the script and you have probably restarted your server a few times. From now, you can connect to your server through your chosen streaming technology. There might be some last minute configurations depending on what you chose.
 
 With Parsec, simply make sure you are logged in on your personal computer and the server. They will automatically sync up and Parsec will show your server whenever it is available for use. 
 
-With Sunshine, you can open the Sunshine dashboard at https://localhost:47990 on the server. Then go to Moonlight and connect to your IP address (at least for now), then on the Sunshine dashboard, select the PIN tab and input the PIN seen on your Moonlight device. Restart the server. Then inside of Moonlight, select the connect to desktop option.
+With Sunshine, you can open the Sunshine dashboard at https://localhost:47990 on the server. This will ask you to make a login. Then [download Moonlight](https://moonlight-stream.org) on your personal device. You'll also need to [download Tailscale](https://tailscale.com/download) on your personal device. Login and connect to Tailscale, you can usually do that by clicking on the icon in your computer's "dock" found in the top right hand corner on a Mac or in the task bar on Windows. Now you can connect to your machine using your Tailscale IP on Moonlight. To do so, open Moonlight and select the "add computer" button on the top right hand corner. Now, on the Sunshine dashboard, select the PIN tab and input the PIN seen on your Moonlight device. Restart the server manually. Then inside of Moonlight, select your machine, then choose Steam Big Picture or your desktop.
 
-For both Parsec and Sunshine, if you see only a black screen when connecting or your desktop but cannot interact with it, make sure that capture system keys in Moonlight's settings have been enabled and simply press Windows Key and P or Command and P then use the UP arrow once or DOWN arrow twice then hit enter. At some point, your display will become usable. If not, something is wrong with your setup. Feel free to open an issue on this repository if that is the case.  
+For both Parsec and Sunshine, if you see only a black screen when connecting or your desktop but cannot interact with it, make sure that capture system keys in Moonlight's settings has been enabled and simply press Windows Key and P or Command and P then use the UP arrow once or DOWN arrow twice then hit enter. At some point, your display will become usable. If not, something is wrong with your setup. Feel free to open an issue on this repository if that is the case.  
 
 When connecting with Sunshine or Parsec, turn down the allowed amount to 10-15 MBPS on Parsec and Moonlight to avoid a large outbound bandwidth cost. You'll also want to use the h265 codec through Moonlight on your computer to save some bandwidth, as long as your computer can handle streaming it. Some computer cannot and therefore you must use h264.
 
 If you're using NiceDCV, [download the NiceDCV client](https://download.nice-dcv.com/latest.html), grab your server's IP address and then paste it into the address field. Grab your Administrator credentials which were used to login to Windows/connect to RDP and input them. That's all you need for NiceDCV. 
 
-You can now turn off your instance by shutting down within Windows. Make sure to check if your storage is still there in the AWS dashboard after a couple minutes otherwise, your data will be gone. Do not install your applications or games yet until you have passed or decided to skip the next step. 
+You can now turn off your instance by shutting down within Windows. Make sure to check if your storage is still there in the AWS dashboard after a couple minutes otherwise, your data will be gone. Do not install your applications or games yet until you have passed or decided to skip the next steps. 
 
 # Step 4: Making storage cheaper
-Plan to only use your server temporarily (like a couple days before never using it again)? You may not need these next steps. For everyone else, this saves considerable amounts of money! Please consider setting this up. 
+Do you plan to only use your server temporarily (like a couple days before never using it again)? You may not need these next steps. For everyone else, this saves considerable amounts of money! Please consider setting this up. 
 
 Initially, this section contained a Lambda function by TechGuru, which simply took a snapshot of your storage because it was cheaper than keeping a volume on AWS active. The problem is, snapshots, are still quite expensive. There is a better option. The solution is to use a "cold hard drive" which is extremely cheap and a different Lambda function created just for this guide. The cold HDD is really slow though, so you cannot store games or other things without it feeling miserable but you can still use them for their cost benefits. 
 
@@ -205,7 +193,7 @@ Technically just using snapshots for this is perfectly fine as the cost of incre
 
 The idea is this: 
 
-First, you install your stuff onto regular GP3 EBS storage. Average storage, pretty good for most games or other activities. Afterward, you turn off your instance and the script will convert the GP3 storage into a snapshot. Instead of just keeping a snapshot though, it takes your snapshot and then converts it into a hard drive. Then deletes the snapshot. According to AWS, ["You incur charges based on the size of your snapshot and the length of time that you keep the snapshot."](https://repost.aws/knowledge-center/ebs-snapshot-billing) therefore, the cost should be relatively low as we are not keeping these snapshots alive for long. 
+First, you install your stuff onto regular GP3 EBS storage. Average but slowish storage, pretty good for most games or other activities. Afterward, you turn off your instance and the script will convert the GP3 storage into a snapshot. Instead of just keeping a snapshot though, it takes your snapshot and then converts it into a hard drive. Then deletes the snapshot. According to AWS, ["You incur charges based on the size of your snapshot and the length of time that you keep the snapshot."](https://repost.aws/knowledge-center/ebs-snapshot-billing) therefore, the cost should be relatively low as we are not keeping these snapshots alive for long. 
 
 You might ask why you need a snapshot to do this process if we're just converting. The reason why it creates a temporary snapshot is because your GP3 volume cannot be natively transferred to a different volume type. The snapshot is there to take a point in time "picture" of your data which can then be transferred over to a different volume type. The snapshot is just a handler of data, you can just delete it and the data is stored onto a different drive for whenever you need it again. 
 
@@ -285,21 +273,19 @@ Now, you need to "test" it, which will do the actual process the script is meant
 
 ![Lambda logs](https://github.com/chocolatemoo53/cloudstreaming/assets/54446699/cc24ff1a-dcda-436d-b5c3-0bb70d426d14)
 
-It may fail at first after waiting a while. This is because there is not enough time for the function to fully create a snapshot. However, snapshots will finish much faster after the initial snapshot. Be careful after installing games or other tasks which require large files as these things may make the Lambda function time out. 
+It may fail at first after waiting a while. This is because there is not enough time for the function to fully create a snapshot. However, snapshots will finish much faster after the initial snapshot. Be careful after installing games or other tasks which require large files as these things may make the Lambda function time out. If that happens, go into the EC2 dashboard and check if there is an SC1 hard disk in your Volumes list then delete the accidentally saved GP3 disks and any snapshots. If there isn't an SC1 volume, you can make it yourself within the AWS dashboard by manually making a new disk from a snapshot. Then delete your GP3 volume and snapshots. 
 
 ## Step 4.5: Automating instance start/setup
 
 Technically, the above step won't work that the absolute best if you don't set this up, but it is still optional if you're not looking to run a script on your local computer to make the instance startup easier. AKA not going directly to AWS to start up your instance. 
 
-To begin, [install AWS onto your personal computer](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) and then type `aws configure` in your computers terminal which is PowerShell for Windows by default and for MacOS or Linux, that would be through your Terminal application. There is also the Windows Terminal app from the Microsoft Store which works too. It will prompt for the credentials which you used for video drivers earlier (the root keys). Set the output to json and the region to your Workstation's region. 
+To begin, [install AWS onto your personal computer](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) and then type `aws configure` in your computers terminal which is PowerShell for Windows by default and for MacOS or Linux, that would be through your Terminal application. There is also the Windows Terminal app from the Microsoft Store which works too. It will prompt for credentials. Use the ones you created earlier. Set the output to json and the region to your Workstation's region. 
 
 ![AWS configure terminal](https://github.com/chocolatemoo53/cloudstreaming/assets/54446699/bffba7c0-04b1-4643-bd97-8c0c97adb719)
 
 Image by [TechGuru](https://github.com/keithvassallomt/parsec-aws-automation#creating-the-automation-script)
 
-This part depends on your computer, if you're using Windows, you can use this script:
-
-For **Windows**
+This part depends on your computer, if you're using **Windows**, you can use this script:
 
 ```
 # Define parameters
