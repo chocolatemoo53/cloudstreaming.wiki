@@ -143,7 +143,11 @@ Now you're ready to launch your instance, under the summary on the right hand si
 
 ![Summary](https://user-images.githubusercontent.com/54446699/234104476-91d6b8e8-7d6e-4f66-963f-fbdf2c8fae78.png)
 
-When you are ready and verified everything, click "launch instance" to start provisioning the server. Keep in mind, it could take up to 4 minutes for the instance to fully provision and allow you to copy your password. While selecting your instance, click connect, select the "RDP client" tab, and copy the IP address of the instance. You should've been prompted to make a key file you downloaded on your computer during setup. Upload that file here to get your password. Keep track of this IP address and save the password in your password manager. To connect, we need to get basic access through RDP. Every Windows computer comes with an RDP client. Just click the Windows flag/logo/start menu, then type RDP.
+When you are ready and verified everything, click "launch instance" to start provisioning the server. Keep in mind, it could take up to 4 minutes for the instance to fully provision and allow you to copy your password.
+
+To get your password, select your instance with the checkbox, click connect and then select the "RDP client" tab. You should've been prompted to use the key file you downloaded on your computer during setup. Upload that file here to get your password and then copy the IP address of the instance.
+
+We need both to establish a quick and basic connection to our server so we can start to configure it. Every Windows computer comes with an RDP client. Just click the Windows flag/logo/start menu, then type RDP.
 
 ![RDP client](https://i.ibb.co/RjHXSgt/image.png)
 
@@ -444,12 +448,18 @@ aws ec2 delete-volume --volume-id $VOLUME_ID --region $REGION
 
 Simply use a program like Notepad++ to edit the values at the beginning of the file with your information. Save the file and name it something simple like "start-server" and give it the extension .sh on Mac or Linux, or .ps1 on Windows. Now, whenever you're ready to start your server, just launch this script on your computer by going to your terminal and typing ./start-server.sh or .ps1 depending on your OS. Be careful when running this script because if anything goes wrong during this script's processes, you could accidentally spend more money then you intended or delete data you meant to keep. Just monitor the AWS dashboard every once and a while to verify everything is in working order/what you expected.
 
-# Side note: Tailscale or DDNS
-Tailscale is a VPN service which connects your devices together like a mesh. Technically it is far superior to plain connections as your devices can communicate with each other as if they were native devices on the same network. 
+# Side note: Dynamic DNS
+You might have a situation where you cannot use Tailscale. As mentioned, old game consoles and other devices might restrict VPNs. Instead you will need to connect through dynamic DNS.
 
-If your own devices cannot install Tailscale, then you can use a Dynamic DNS provider and simply manually update the IP address of your machine. Make sure the ports you need are open on your security group. One option for this is [Duck DNS](https://www.duckdns.org/) (which also happens to be hosted on AWS) and is free. You can create an account by clicking the many sign in options at the top. Once logged in, go to domains and create a new domain like below.
+Usually this is a problem with Moonlight as it relies on your IP staying the same. If it doesn’t, Moonlight will become unpaired to your server and you’ll have to pair your device again.
+
+You can use any dynamic DNS provider and manually update the IP address of your machine every time it turns on. A downside to this is that you need to have added in your ports to your security group earlier and it is laborious to redo each time the machine starts up. However it is less laborious compared to manually repairing every Moonlight device you use.
+
+One option for dynamic DNS is [Duck DNS](https://www.duckdns.org/) (which also happens to be hosted on AWS). You can create an account by clicking the many sign in options at the top. Once logged in, go to domains and create a new domain like below.
 
 ![Duck DNS new domain](https://user-images.githubusercontent.com/54446699/234106793-6204bb9b-cf07-43a6-a5e5-2e70b75ce752.png)
+
+Then input the IP you used for RDP into the IP address field. This will allow any Moonlight client to use the domain “myworkstation.duckdns.org” to stay connected to your server without unpairing. 
 
 # Enjoy your instance!
 Finally, the end result is a very cost effective workstation instance on AWS, which runs a very powerful workstation GPU ready for lots of things. We've accomplished this first when we requested the best priced instances by using spot instances. Then we used this script to quickly setup the basics needed for our instance to run and view a low latency picture from our machine. Afterward, we installed the best video drivers for our use case. We moved onto making our storage cheaper and making it easier to start and setup an instance every time we want to use it. Then we finally set up a connection to our server even if we use dynamic IP addresses so we don't pay for a static one. 
