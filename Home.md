@@ -37,6 +37,8 @@ This prompt allows you install GPU drivers on either AWS or GCP instances. AWS d
 ## Audio driver prompt
 This prompt asks you if you'd like to download audio drivers. If you decide to, the script will download donation-ware named VB-CABLE Virtual Audio Device, or just VB-CABLE for short. If you prefer virtual surround sound, [Razer Surround](https://rzr.to/surround-pc-download) also works but it is not the default. An exception to this is Amazon DCV, as it provides high quality surround drivers for use with the program. If you install Amazon DCV, this prompt is skipped.
 
+VB-CABLE is donationware. If you find VB-CABLE useful, you can choose to [donate to them](http://www.vb-cable.com/). Donations are voluntary, but they help support the development of the software. If you're not in a position to donate, you can alternatively use Amazon DCV’s included sound drivers or Razer Surround.
+
 ## Streaming technology prompt
 This prompt asks you what "streaming technology" you'd like to install. At the time of writing, the script supports Amazon DCV, Parsec and Sunshine. They all have pros and cons, different supported platforms, reasons to use them, etc. 
 
@@ -60,7 +62,7 @@ To use this software, it has to installed on the server and your personal comput
 * [Moonlight (find the client download for your PC)](https://moonlight-stream.org/)
 
 # Overview of step two
-Step two installs some Windows features and does a couple of commands for quality of life. Most importantly it helps you setup automatic login which is needed for Sunshine and Parsec to automatically turn on when you turn your machine on. You are also prompted for your time zone.
+Step two installs some Windows features and does a couple of commands for quality of life. Most importantly it helps you setup automatic login which is needed for Sunshine and Parsec to automatically turn on when you turn your machine is on. You are also prompted for your time zone.
 
 # Overview of step three
 This step gives you the option to download (mostly closed sourced) software from their official sources. This step just makes things easier to get started on your cloud computer. Since this script is also for gaming, there are a few game clients. Everything will install silently and be setup just like if you did it yourself! Why have it? It's only because most people want to quickly go through the process of setting up their cloud computers. The script helps to get rid of manually going to all the links you might normally go to on a new computer. If you need more software, use [Ninite](https://ninite.com).
