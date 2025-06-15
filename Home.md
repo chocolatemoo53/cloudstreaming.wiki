@@ -18,12 +18,9 @@ If you don't know where to begin, consult the AWS guide to learn more about sett
 Preferably you are using AWS or Google Cloud and are logged into the Administrator account. All you need to do once you are logged in is copy-paste the code below into PowerShell:
 
 ```
-[Net.ServicePointManager]::SecurityProtocol = "tls12, tls11, tls" 
-$DownloadScript = "https://github.com/chocolatemoo53/cloudstreaming/archive/refs/heads/main.zip"  
-$ArchivePath = "$ENV:UserProfile\Downloads\cloudstreaming"  
-(New-Object System.Net.WebClient).DownloadFile($DownloadScript, "$ArchivePath.zip")  
-Expand-Archive "$ArchivePath.zip" -DestinationPath $ArchivePath -Force
-CD $ArchivePath\cloudstreaming-main | powershell.exe .\welcome.ps1  
+$Dest = "$env:UserProfile\Downloads"
+Invoke-WebRequest "https://github.com/chocolatemoo53/cloudstreaming/archive/refs/heads/main.zip" -OutFile "$Dest.zip"
+Expand-Archive "$Dest.zip" -DestinationPath $Dest -Force; powershell -ExecutionPolicy Bypass -File "$Dest\cloudstreaming-main\starthere.ps1"  
 ```
 
 Thank you goes to Parsec for creating that command. It was modified to download this script, instead of the Parsec Cloud Preparation Tool. 
