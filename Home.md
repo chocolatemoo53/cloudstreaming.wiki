@@ -4,8 +4,6 @@ This script was forked from acceleration3's "cloudgamestream" so the most thanks
 
 This script is maintained by an individual and any potential contributors and therefore provided as-is, with no guarantee of updates or stability. However it is open source and used frequently. The project is licensed under the MIT license.
 
-Most information provided by the wiki is easy to understand but can be complex. The goal is to be clear or at least easy to follow/replicate. 
-
 # Why create a cloud computer?
 A cloud computer has a variety of uses, most notably a real Windows environment that can be used to do things like editing videos or 3D modeling. There are very few companies that provide a GPU so easily or so cheaply like AWS does for example, so it's an great way to get into a project or game anywhere you are. Beyond uses in a professional setting, cloud gaming is a popular use case. Since these services provide full Windows installations, you are not tied to a specific library of games or a specific service. In some areas, cloud gaming through traditional services is also quite expensive, this allows any user to use low latency workstations that are cost effective in their area.
 
@@ -18,16 +16,18 @@ If you don't know where to begin, consult the AWS guide to learn more about sett
 Preferably you are using AWS or Google Cloud and are logged into the Administrator account. All you need to do once you are logged in is copy-paste the command below into PowerShell:
 
 ```
-iex "(New-Object Net.WebClient).DownloadFile('https://is.gd/UTAo8K', '$env:UserProfile\Downloads\cloudstreaming.zip'); Expand-Archive '$env:UserProfile\Downloads\cloudstreaming.zip' -Force; & '$env:UserProfile\Downloads\cloudstreaming-main\starthere.ps1'"
+iex "(New-Object Net.WebClient).DownloadFile('https://is.gd/UTAo8K', '$env:UserProfile\cloudstreaming.zip'); Expand-Archive '$env:UserProfile\cloudstreaming.zip' -Force; & '$env:UserProfile\cloudstreaming\cloudstreaming-main\starthere.ps1'"
 ```
 
 The command is very simple, the short URL goes to GitHub and directly downloads a zip version of the code on GitHub. It then extracts the zip and executes the first script in the process.
 
 # Overview of step one
-Step one is the most essential and important step. It gets everything you need to get your Windows Server streaming what you want. This is namely done with a few prompts like the ones below. 
+Step one is the most essential and important step. It gets everything you need to get your Windows Server streaming the way you want. This is namely done with a few prompts listed below. 
 
 ## Video driver prompt
-This prompt allows you install GPU drivers on either AWS or GCP instances. AWS does a normal install of GRID or Gaming Drivers as detailed in the AWS documentation while GCP uses an installation script provided by Google Cloud themselves. This is done via a separate script called the GPUDownloaderTool, located in the steps folder, which replaces the Parsec GPU Updater tool which was available in previous versions. 
+The video driver prompt installs video drivers for you. With AWS, there a couple advantages to using this tool. First, you can return to the tool to update the drivers for your server. Second, it overclocks your GPU to the max frequencies that AWS recommends. Third, it licenses and installs the drivers quietly so you don't have to interact with the installation process. 
+
+If you use Google Cloud, it simply just goes to Google's official installer script. 
 
 ## Audio driver prompt
 This prompt asks you if you'd like to download audio drivers. If you decide to, the script will download donation-ware named VB-CABLE Virtual Audio Device, or just VB-CABLE for short. If you prefer virtual surround sound, [Razer Surround](https://rzr.to/surround-pc-download) also works but it is not the default. An exception to this is Amazon DCV, as it provides high quality surround drivers for use with the program. If you install Amazon DCV, this prompt is skipped.
@@ -49,9 +49,9 @@ Here is a table comparing each program:
 | Support | Community | Community | Only for paid users |
 | Documentation | Documentation provided | Documentation provided | Support site with info |
 
-Sunshine is targeted more for gaming, using a lightweight client available on many gaming devices. Amazon DCV and Parsec are usually advertised as productivity solutions. Another note is that Amazon DCV works in a web browser, this is very useful for accessing on computers outside of your own as it doesn't require software. 
+Sunshine is targeted more for gaming, using a lightweight client available on many gaming devices. Amazon DCV and Parsec are usually advertised as productivity solutions. Another note is that Amazon DCV works in a web browser, this is very useful for accessing on computers outside of your own as it doesn't require any extra software besides a web browser. 
 
-To use this software, it has to installed on the server and your personal computer. You can find the links for both here:
+To use any of the streaming technologies, it has to installed on the server and your personal computer. You can find the links for both here:
 * [Amazon DCV (select client for your PC)](https://www.amazondcv.com/)
 * [Parsec](https://parsec.app/downloads)
 * [Moonlight (find the client download for your PC)](https://moonlight-stream.org/)
