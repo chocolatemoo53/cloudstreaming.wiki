@@ -15,15 +15,13 @@ Security is of the utmost importance. Please report any security flaws you find 
 # Getting started
 If you don't know where to begin, consult the AWS guide to learn more about setting up a machine there. 
 
-Preferably you are using AWS or Google Cloud and are logged into the Administrator account. All you need to do once you are logged in is copy-paste the code below into PowerShell:
+Preferably you are using AWS or Google Cloud and are logged into the Administrator account. All you need to do once you are logged in is copy-paste the command below into PowerShell:
 
 ```
-$Dest = "$env:UserProfile\Downloads"
-Invoke-WebRequest "https://github.com/chocolatemoo53/cloudstreaming/archive/refs/heads/main.zip" -OutFile "$Dest.zip"
-Expand-Archive "$Dest.zip" -DestinationPath $Dest -Force; powershell -ExecutionPolicy Bypass -File "$Dest\cloudstreaming-main\starthere.ps1"  
+iex "(New-Object Net.WebClient).DownloadFile('https://is.gd/UTAo8K', '$env:UserProfile\Downloads\cloudstreaming.zip'); Expand-Archive '$env:UserProfile\Downloads\cloudstreaming.zip' -Force; & '$env:UserProfile\Downloads\cloudstreaming-main\starthere.ps1'"
 ```
 
-Thank you goes to Parsec for creating that command. It was modified to download this script, instead of the Parsec Cloud Preparation Tool. 
+The command is very simple, the short URL goes to GitHub and directly downloads a zip version of the code on GitHub. It then extracts the zip and executes the first script in the process.
 
 # Overview of step one
 Step one is the most essential and important step. It gets everything you need to get your Windows Server streaming what you want. This is namely done with a few prompts like the ones below. 
