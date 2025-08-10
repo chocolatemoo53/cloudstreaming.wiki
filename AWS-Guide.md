@@ -10,45 +10,12 @@ The purpose of this guide is to:
 * Achieve advanced features like DLSS and Ray Tracing.
 
 # Pricing Overview
-Before you get started, you should understand the pricing. This overview is assuming some costs are overruled by the AWS free tier (beyond just the 12 months). The first cost is the instance. If you used it for ten hours, you would be charged about $2.50 for a G4DN.xlarge instance (us-west-2). For your storage, if it was kept the entire month, you would only play 0.015 * your storage amount. For example, 128 gigabytes totals to 0.015 * 128 which equals 1.92. This is cheaper compared to snapshot pricing kept for the entire month at $6.40. The more you store, the better the savings as well. For example, snapshot pricing for 512 gigabytes is $25.60 vs $7.68 for storing a cold HDD. 
+Before you get started, you should understand the pricing. If you use this setup for ten hours, on average, you might be charged about $2.50 for the graphics card accelerated G4DN.xlarge instance (us-west-2 region). For your storage, if it was kept the entire month, you would only play 0.015 * your storage amount. For example, 128 gigabytes totals to 0.015 * 128 which equals $1.92 a month. However, you must complete all steps to achieve this low pricing. 
 
-Another major cost of AWS is outbound bandwidth. It's difficult to assume or provide an accurate amount of bandwidth someone may use. You may never meet the [free bandwidth limit of 100 GBs every month](https://aws.amazon.com/about-aws/whats-new/2021/11/aws-price-reduction-data-transfers-internet/) of data going outside of AWS (like connecting and using Sunshine or Parsec) but there are ways to decrease your usage so you don't accidentally get a large bill from going over. For data going INTO AWS, (downloading games or lots of files onto your machine) the data is free without limit. You can download or do whatever you need in as small or large of a quantity as you need. Also, if you didn't know, your internet connection with AWS is usually very fast. At minimum in most cases, you're getting 1 GBPS or higher with very low ping and symmetrical speeds reducing the amount of time waiting for your instance to download files/games.
+You also have to pay for the bandwidth you use to stream your games. The more bandwidth you use on Moonlight or Parsec, the more data you will download from AWS machines and the more you will be billed. However, as long as you aren't using other services on AWS which use up your bandwidth, you get 100 gigabytes of free bandwidth to use. This should last for around 20 hours or more at 25 mbps on Moonlight and Parsec. 
 
 ## Pricing/power compared to other services
-The most direct comparison you can make with AWS is alternative cloud providers like Shadow and Paperspace. Shadow's ([Boost, as seen here](https://shadow.tech/shadowpc/offers)) costs $30/month. According to Shadow, it has a GTX 1080 (usually just an equivalent like P5000), eight vCores, 12 gigabytes of RAM, a 512 gig SSD by default with option for an HDD for expansion plus a normal Windows 10 install with a key and a 1 GBPS network connection. 
-
-The equivalent to this for AWS is the G4dn.2xlarge. Based in Oregon, AWS has a few benefits. 
-
-- The cost is $0.4436/hour as a spot instance. There are no monthly fees beyond storage.
-
-- The RAM on this instance is 32 gigs, double from Shadow. 
-
-- The CPU has the same vCPU count. 
-
-- Storage is upgradeable without using a separate drive or using an HDD. 
-
-When compared to consumer GPUs, generally the performance of g4dn from AWS is close to a 20 series card while Shadow's is close to the 10 series. For some, this is a major difference and it unlocks features like DLSS and Ray Tracing. 
-
-This makes the biggest differences/benefits of Shadow be the large faster storage, no time limits/hourly pricing and Windows 10. Before starting this guide, you should evaluate whether these are benefits that you want or not. 
-
-There is also a larger tier on Shadow which fixes some of the above issues, even giving you Windows 11. However, it has a steep cost at $50 a month. This guide aims to be a replacement for a subscription like this, as with AWS, you only pay for what you use. 
-
-Paperspace, the next best option, is pretty similar to AWS itself. They are a great option with unlimited bandwidth and generally fast storage. However, the biggest factor leaning against it is the cost. To elaborate, you can get 2 TBs of storage, but expect to [pay $120/month](https://docs.digitalocean.com/products/paperspace/machines/details/pricing/#paperspace-storage) while on AWS, the same amount of storage is technically $30/month (when using this guide). If you want an RTX4000, (a really great and cost effective GPU option on Paperspace), it's about .56 cents/hour which does not include IP addresses. 
-
-This is a pretty major disadvantage compared to AWS which can go as low as .23 cents/hour and includes a free IP address under the 12 month free tier while Paperspace charges for a static IP address as long as the instance exists, even when it is off. Paperspace may offer free unlimited bandwidth which is huge deal if you're using a 4K HDR monitor but the cost of the machines adds up. Paperspace initially offered Windows, even Windows 10 as long as you provided a key. However, a new account does not have access to Windows. Another disadvantage compared to AWS, who offer updated Windows Server completely licensed.
-
-Paperspace is still a good choice because you can get a lot of power, especially on the more expensive 30 series generation GPUs and those cards on offer are built for Workstation purposes explicitly. Plus, they offer servers directly in New York. It's a very simplified experience for most people, so you might have an easier time using Paperspace instead of AWS. 
-
-Feel free to skip this section to step 1 if you're not gaming on your cloud computer. There are other alternatives if you're simply just looking to game. For example, there are tons of prebuilt services for cloud gaming. GeForce Now, Xbox Cloud Gaming, and Amazon Luna are available for this purpose. GeForce Now starts at $9.99/month or even free if you are willing to wait in a long queue line. These are cheap prices but GeForce Now has its limitations, such as restricted game libraries and platform compatibility issues. For example, some games on GeForce Now only support Steam and/or Epic copies, excluding people from using their copies of titles which are sourced from platforms like GOG. Some games are just not available, even though they are included in a subscription like PC Game Pass. Additionally, indie games, certain mods, custom textures, and some PC multiplayer mods may not be fully supported depending on the title and platform.
-They have also started limiting new accounts to only 100 hours a month. Even though most people would not go over this much time, it is worth noting nonetheless. 
-
-Xbox Cloud Gaming requires a subscription to Game Pass Ultimate, priced at $19.99/month. They simply offer a stripped down Xbox in the cloud which plays the game, continuing where you left off. This progress syncs whenever you start the same game on a real console. This of course restricts your library down to what Game Pass offers. They also offer the ability to play games that you have bought but it is currently a limited library. The amount of servers do not compare to the amount on offer from other providers and the bitrate is very low, meaning choppy, blocky, sometimes laggy gameplay. However, for people who normally use the Game Pass ecosystem, this isn't a bad deal and is yet another great perk of Game Pass Ultimate but for the rest of the people who do not already pay for it, it's not the best platform.  
-
-Amazon Luna, priced at $9.99/month, offers a smooth experience seemingly right on the same AWS infrastructure but its game library is severely restricted and dated. It is also stuck in 1080p only when streaming. Amazon Luna's library does expand a little bit every month with Amazon Prime which also allows some games to be bought from GOG or Ubisoft exclusively and once you have connected your accounts you can play on Luna for unlimited time as long as you own a Prime subscription. Since Amazon Prime subscriptions are a common and shareable subscription, this may be a great option if you find the game library suitable for you. 
-
-These services while providing less control over some features instead provide ease of access, a predictable bill and an easy way to access a "personal" cloud computer. Consider them if you believe their libraries will suit your needs. 
-
-Let's get started. [First, get an AWS account](https://console.aws.amazon.com/). It is free to register and you do not need to select a paid support plan. Once you give billing info, you'll be into an account ready to begin step 1. 
+Compared to Shadow and Paperspace, AWS gives you more control and can potentially cost less per month. Paperspace is also limited to only Linux virtual servers on new accounts. Therefore, this script does not work on new Paperspace accounts. Shadow is a flat rate service with the cheapest tier of $24.99 a month in the United States. Choosing the right provider highly depends on your usage but Shadow may be a cheaper option for you if you plan to use your cloud computer for more than 20 hours a month. 
 
 # Step 1: Request a limit increase
 AWS like many cloud providers rely on you contacting them and asking for a limit increase. This is something only you can do. To do so, open the "Service Quotas" dashboard by searching for it. 
